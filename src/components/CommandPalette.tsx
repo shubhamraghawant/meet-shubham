@@ -154,14 +154,14 @@ export function CommandPalette({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 px-4 pt-20 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 px-4 pt-20 backdrop-blur-md"
         >
           <motion.div
             initial={{ scale: 0.96, y: -10 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.96, y: -8 }}
             onClick={(e) => e.stopPropagation()}
-            className="bento-surface w-full max-w-lg overflow-hidden rounded-3xl"
+            className="bento-elevated w-full max-w-lg overflow-hidden rounded-[26px] shadow-2xl"
           >
             <div className="flex items-center gap-2 border-b border-theme px-4 py-3">
               <Search className="h-4 w-4 text-muted-theme" />

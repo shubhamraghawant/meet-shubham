@@ -52,7 +52,7 @@ export function ConnectSection({ soundEnabled, onNotify }: ConnectSectionProps) 
     try {
       await navigator.clipboard.writeText(value);
       setCopiedId(id);
-      onNotify(`${label} copied!`);
+      onNotify(`${label} copied`);
       window.setTimeout(() => setCopiedId(null), 1800);
     } catch {
       onNotify(`${label}: ${value}`);
@@ -74,48 +74,47 @@ export function ConnectSection({ soundEnabled, onNotify }: ConnectSectionProps) 
   const socialGrid = SOCIAL_CHANNELS.filter((c) => c.id !== 'email' && c.id !== 'phone');
 
   return (
-    <section id="connect" className="space-y-4">
+    <section id="connect" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-rose-500">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-[#0071e3] dark:text-[#2997ff]">
             Say Hello
           </span>
-          <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-            Direct Connect & Socials
+          <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+            Direct Connect.
           </h2>
         </div>
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-theme bg-[var(--bg-card)] px-3 py-1 font-mono text-xs text-muted-theme">
-          <MapPin className="h-3.5 w-3.5 text-orange-500" />
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-theme bg-[var(--bg-card)] px-3 py-1 font-mono text-[11px] text-muted-theme">
+          <MapPin className="h-3 w-3" />
           <span>{PROFILE.location}</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Direct Phone, Email & Social Grid */}
         <BentoCard className="space-y-4 lg:col-span-6">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3.5">
             <img
               src={PROFILE.avatarUrl}
               alt={PROFILE.name}
-              className="h-12 w-12 rounded-2xl border border-theme object-cover"
+              className="h-12 w-12 rounded-full border border-theme object-cover"
             />
             <div>
-              <h3 className="font-display text-base font-bold sm:text-lg">Reach Me Directly</h3>
+              <h3 className="font-display text-base font-semibold sm:text-lg">Reach Me Directly</h3>
               <p className="text-xs text-muted-theme">Call, WhatsApp, Email, or pick a social handle.</p>
             </div>
           </div>
 
-          {/* Phone & Email Direct Rows */}
           <div className="space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-theme bg-muted-theme/70 p-3">
+            <div className="bento-elevated flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3.5">
               <div>
                 <div className="font-mono text-[10px] uppercase text-muted-theme">Phone & WhatsApp</div>
-                <div className="font-mono text-xs font-bold sm:text-sm">{PROFILE.phoneDisplay}</div>
+                <div className="font-mono text-xs font-semibold sm:text-sm">{PROFILE.phoneDisplay}</div>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 <a
                   href={sanitizeContactHref(`tel:${PROFILE.phoneE164}`)}
-                  className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white dark:bg-white dark:text-zinc-950"
+                  className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white dark:bg-white dark:text-zinc-950"
                 >
                   <Phone className="h-3.5 w-3.5" />
                   Call
@@ -124,7 +123,7 @@ export function ConnectSection({ soundEnabled, onNotify }: ConnectSectionProps) 
                   href={sanitizeContactHref(PROFILE.whatsappUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white"
+                  className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-medium text-white"
                 >
                   <WhatsAppIcon className="h-3.5 w-3.5" />
                   WhatsApp
@@ -133,22 +132,22 @@ export function ConnectSection({ soundEnabled, onNotify }: ConnectSectionProps) 
                   type="button"
                   onClick={() => void handleCopy('phone', PROFILE.phoneDisplay, 'Phone')}
                   aria-label="Copy Phone"
-                  className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-theme bg-[var(--bg-card)] px-2.5 py-1.5 font-mono text-[11px]"
+                  className="inline-flex min-h-[34px] items-center justify-center rounded-full border border-theme px-2.5 py-1.5"
                 >
                   {copiedId === 'phone' ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-theme bg-muted-theme/70 p-3">
+            <div className="bento-elevated flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3.5">
               <div className="min-w-0">
                 <div className="font-mono text-[10px] uppercase text-muted-theme">Email</div>
-                <div className="truncate font-mono text-xs font-bold sm:text-sm">{PROFILE.email}</div>
+                <div className="truncate font-mono text-xs font-semibold sm:text-sm">{PROFILE.email}</div>
               </div>
               <div className="flex items-center gap-1.5">
                 <a
                   href={sanitizeContactHref(`mailto:${PROFILE.email}`)}
-                  className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-orange-500 px-3 py-1.5 text-xs font-semibold text-zinc-950"
+                  className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[#0071e3] px-3.5 py-1.5 text-xs font-medium text-white"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   Email
@@ -157,7 +156,7 @@ export function ConnectSection({ soundEnabled, onNotify }: ConnectSectionProps) 
                   type="button"
                   onClick={() => void handleCopy('email', PROFILE.email, 'Email')}
                   aria-label="Copy Email"
-                  className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-theme bg-[var(--bg-card)] px-2.5 py-1.5 font-mono text-[11px]"
+                  className="inline-flex min-h-[34px] items-center justify-center rounded-full border border-theme px-2.5 py-1.5"
                 >
                   {copiedId === 'email' ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
@@ -165,7 +164,6 @@ export function ConnectSection({ soundEnabled, onNotify }: ConnectSectionProps) 
             </div>
           </div>
 
-          {/* Compact 6-Social Grid */}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {socialGrid.map((channel) => (
               <a
@@ -174,13 +172,13 @@ export function ConnectSection({ soundEnabled, onNotify }: ConnectSectionProps) 
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Connect on ${channel.label}`}
-                className="flex min-h-[46px] items-center gap-2.5 rounded-2xl border border-theme bg-muted-theme/60 px-3 py-2 transition hover:border-orange-500 hover:bg-[var(--bg-card)]"
+                className="bento-elevated flex min-h-[46px] items-center gap-2.5 rounded-2xl px-3 py-2 transition hover:border-zinc-400"
               >
                 <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${channel.accent}`}>
                   {renderSocialIcon(channel.id)}
                 </span>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold">{channel.label}</div>
+                  <div className="text-xs font-semibold">{channel.label}</div>
                   <div className="truncate font-mono text-[10px] text-muted-theme">{channel.handle}</div>
                 </div>
               </a>
@@ -189,16 +187,16 @@ export function ConnectSection({ soundEnabled, onNotify }: ConnectSectionProps) 
         </BentoCard>
 
         {/* Quick Ping Composer */}
-        <BentoCard className="flex flex-col justify-between gap-3 lg:col-span-6" delay={0.05}>
+        <BentoCard className="flex flex-col justify-between gap-4 lg:col-span-6" delay={0.05}>
           <div className="space-y-1.5">
-            <span className="font-mono text-xs font-semibold uppercase text-orange-500">
+            <span className="font-mono text-[11px] font-medium uppercase text-[#0071e3] dark:text-[#2997ff]">
               Instant Ping
             </span>
-            <h3 className="font-display text-xl font-bold sm:text-2xl">
-              Let’s build something unforgettable.
+            <h3 className="font-display text-xl font-semibold sm:text-2xl">
+              Let’s build something meaningful.
             </h3>
             <p className="text-xs leading-relaxed text-muted-theme sm:text-sm">
-              Pick a topic and open a pre-filled note in your Email app or WhatsApp — zero tracking forms.
+              Pick a topic and launch a pre-filled note in your Email client or WhatsApp — zero tracking forms.
             </p>
           </div>
 
@@ -212,10 +210,10 @@ export function ConnectSection({ soundEnabled, onNotify }: ConnectSectionProps) 
                     playTone(soundEnabled, 520, 0.04);
                     setTopic(t);
                   }}
-                  className={`min-h-[34px] rounded-xl px-3 py-1.5 font-mono text-xs font-semibold transition ${
+                  className={`min-h-[32px] rounded-full px-3 py-1 font-mono text-xs font-medium transition ${
                     topic === t
-                      ? 'bg-zinc-900 text-white dark:bg-orange-500 dark:text-zinc-950'
-                      : 'border border-theme bg-muted-theme text-muted-theme'
+                      ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950'
+                      : 'border border-theme bg-[var(--bg-elevated)] text-muted-theme'
                   }`}
                 >
                   {t}
@@ -229,13 +227,13 @@ export function ConnectSection({ soundEnabled, onNotify }: ConnectSectionProps) 
               onChange={(e) => setMessage(e.target.value)}
               placeholder={`Write a quick note about ${topic}…`}
               aria-label="Quick message text"
-              className="w-full rounded-2xl border border-theme bg-muted-theme/70 p-3 text-sm focus:border-orange-500 focus:outline-none"
+              className="bento-elevated w-full rounded-2xl p-3.5 text-sm focus:border-[#0071e3] focus:outline-none"
             />
 
             <div className="flex flex-wrap gap-2">
               <a
                 href={mailComposeHref}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#0071e3] px-5 py-2 text-xs font-medium text-white hover:bg-[#0077ed]"
               >
                 <Send className="h-3.5 w-3.5" />
                 Send via Email
@@ -244,9 +242,9 @@ export function ConnectSection({ soundEnabled, onNotify }: ConnectSectionProps) 
                 href={whatsappComposeHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-theme bg-[var(--bg-elevated)] px-5 py-2 text-xs font-medium transition hover:border-zinc-400"
               >
-                <WhatsAppIcon className="h-3.5 w-3.5" />
+                <WhatsAppIcon className="h-3.5 w-3.5 text-emerald-500" />
                 Send on WhatsApp
               </a>
             </div>

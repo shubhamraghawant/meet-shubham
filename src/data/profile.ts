@@ -226,7 +226,7 @@ export const PODCASTS: PodcastItem[] = [
     vibe: 'Hardware teardowns, camera shootouts & tech culture',
     topics: ['Phones', 'Laptops', 'Silicon'],
     url: 'https://www.youtube.com/@Waveform',
-    color: 'from-rose-500 to-orange-500',
+    color: 'from-zinc-900 via-zinc-800 to-zinc-950',
   },
   {
     id: 'vergecast',
@@ -235,7 +235,7 @@ export const PODCASTS: PodcastItem[] = [
     vibe: 'OS platform debates, gadgets & consumer software critiques',
     topics: ['Android & iOS', 'AI Policy', 'Gadgets'],
     url: 'https://www.theverge.com/the-vergecast',
-    color: 'from-violet-600 to-fuchsia-500',
+    color: 'from-slate-800 via-indigo-950 to-zinc-950',
   },
   {
     id: 'gurman',
@@ -244,7 +244,7 @@ export const PODCASTS: PodcastItem[] = [
     vibe: 'Silicon roadmaps, upcoming devices & next-gen intelligence',
     topics: ['Roadmaps', 'Apple Silicon', 'Hardware'],
     url: 'https://www.bloomberg.com/account/newsletters/power-on',
-    color: 'from-sky-500 to-indigo-600',
+    color: 'from-neutral-900 via-sky-950 to-zinc-950',
   },
 ];
 
@@ -253,15 +253,15 @@ export const BOOK_SHELF: BookTopic[] = [
     id: 'feel-good',
     title: 'Feel-Good Productivity',
     subtitle: 'Joyful systems over burnout',
-    spineColor: 'bg-amber-400',
-    textColor: 'text-zinc-950',
+    spineColor: 'bg-zinc-900 dark:bg-zinc-100',
+    textColor: 'text-white dark:text-zinc-950',
     note: 'Inspired my open-source FeelGood Productivity app — calm energy and playful focus sprints.',
   },
   {
     id: 'systems',
     title: 'Distributed Systems',
     subtitle: 'Idempotency & scale',
-    spineColor: 'bg-indigo-600',
+    spineColor: 'bg-sky-600',
     textColor: 'text-white',
     note: 'Event-driven design, leasing & fault tolerance that power PayFlow, LogLens & TaskPulse.',
   },
@@ -269,15 +269,15 @@ export const BOOK_SHELF: BookTopic[] = [
     id: 'cosmos-mind',
     title: 'Cosmos, Aviation & Mind',
     subtitle: 'Astronomy, Air Force & focus',
-    spineColor: 'bg-emerald-500',
-    textColor: 'text-zinc-950',
+    spineColor: 'bg-emerald-600',
+    textColor: 'text-white',
     note: 'Curious about astronomy, aviation, botany/bonsai, meditation (Waking Up) & cognitive growth.',
   },
   {
     id: 'why-book',
     title: '1000+ Why (Authoring)',
     subtitle: 'Visual kids encyclopaedia',
-    spineColor: 'bg-rose-500',
+    spineColor: 'bg-indigo-600',
     textColor: 'text-white',
     note: 'Crafting a 200+ page illustrated book answering 1,000+ science & nature questions for ages 8–12.',
   },
@@ -289,28 +289,28 @@ export const CREATOR_VENTURES: CreatorVenture[] = [
     name: 'Trrendzz',
     badge: '~2.5K YT Subs',
     summary: 'Gaming, GTA VI, tech & trending short-form entertainment clips.',
-    accent: 'border-rose-500/30 bg-rose-500/8',
+    accent: 'border-theme bg-[var(--bg-elevated)]',
   },
   {
     id: 'ghumzo',
     name: 'Ghumzo',
     badge: 'Group Travel',
     summary: 'Curated Goa & Manali group getaways with transit, stays & experiences.',
-    accent: 'border-amber-500/30 bg-amber-500/8',
+    accent: 'border-theme bg-[var(--bg-elevated)]',
   },
   {
     id: 'silent-progress',
     name: 'silent_progress_ps',
     badge: '9:16 Reels',
     summary: 'Minimal motivational & science-fact Shorts built with ReelForge.',
-    accent: 'border-violet-500/30 bg-violet-500/8',
+    accent: 'border-theme bg-[var(--bg-elevated)]',
   },
   {
     id: 'encyclopedia',
     name: '1000+ Why Book',
     badge: 'Ages 8–12',
     summary: '200+ page illustrated science & curiosity encyclopaedia in progress.',
-    accent: 'border-emerald-500/30 bg-emerald-500/8',
+    accent: 'border-theme bg-[var(--bg-elevated)]',
   },
 ];
 
@@ -633,8 +633,8 @@ export const SKILL_GROUPS = [
 ];
 
 export const PLAYFUL_STICKERS = [
-  { id: 'motto', emoji: '🎬', label: "DO WHAT YOU CAN'T", bg: 'bg-zinc-900 text-white' },
-  { id: 'gym', emoji: '🏋️', label: '6-Day Gym', bg: 'bg-rose-200 text-zinc-950' },
-  { id: 'books', emoji: '📚', label: '1000+ Why', bg: 'bg-emerald-200 text-zinc-950' },
-  { id: 'pods', emoji: '🎧', label: 'Tech Pods', bg: 'bg-violet-200 text-zinc-950' },
+  { id: 'motto', emoji: '🎬', label: "DO WHAT YOU CAN'T", bg: 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950' },
+  { id: 'gym', emoji: '🏋️', label: '6-Day Gym', bg: 'bg-[var(--bg-elevated)] text-[var(--text-primary)]' },
+  { id: 'books', emoji: '📚', label: '1000+ Why', bg: 'bg-[var(--bg-elevated)] text-[var(--text-primary)]' },
+  { id: 'pods', emoji: '🎧', label: 'Tech Pods', bg: 'bg-[var(--bg-elevated)] text-[var(--text-primary)]' },
 ] as const;

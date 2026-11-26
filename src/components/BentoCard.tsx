@@ -10,7 +10,7 @@ interface BentoCardProps {
 }
 
 /**
- * Reusable Bento grid tile with subtle motion reveal and tactile hover lift.
+ * Apple-inspired squircle Bento surface with hairline border and smooth spring reveal.
  */
 export function BentoCard({
   children,
@@ -25,8 +25,8 @@ export function BentoCard({
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 'some' }}
-      transition={{ duration: 0.42, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={`bento-surface rounded-3xl p-5 sm:p-6 ${tactile ? 'bento-tactile' : ''} ${className}`}
+      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={`bento-surface rounded-[28px] p-5 sm:p-7 ${tactile ? 'bento-tactile' : ''} ${className}`}
     >
       {children}
     </motion.section>

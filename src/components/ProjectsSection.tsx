@@ -88,37 +88,37 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
   }, [github]);
 
   return (
-    <section id="projects" className="space-y-4">
+    <section id="projects" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-[#0071e3] dark:text-[#2997ff]">
             GitHub & Craft
           </span>
-          <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-            Featured Projects
+          <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+            Featured Projects.
           </h2>
         </div>
         <p className="text-xs text-muted-theme sm:text-sm">
-          Tap any card’s <strong className="text-[var(--text-primary)]">Architecture</strong> button for the deep dive.
+          Tap <strong className="font-medium text-[var(--text-primary)]">Architecture</strong> on any build to inspect its system flow.
         </p>
       </div>
 
-      {/* Compact Live GitHub Strip */}
+      {/* Minimal Live GitHub Strip */}
       <BentoCard className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center" tactile={false}>
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-950">
+        <div className="flex items-center gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-950">
             <GitHubIcon className="h-5 w-5" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-display text-base font-bold">github.com/{github.login}</span>
-              <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-600 dark:text-emerald-300">
+              <span className="font-display text-base font-semibold">github.com/{github.login}</span>
+              <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-600 dark:text-emerald-300">
                 {github.publicRepos} Public Repos
               </span>
             </div>
-            <div className="mt-0.5 flex flex-wrap gap-1.5 font-mono text-[10px] text-muted-theme">
+            <div className="mt-1 flex flex-wrap gap-1.5 font-mono text-[10px] text-muted-theme">
               {github.topLanguages.slice(0, 4).map((lang) => (
-                <span key={lang.name} className="rounded bg-muted-theme px-1.5 py-0.5">
+                <span key={lang.name} className="rounded-full bg-muted-theme px-2 py-0.5">
                   {lang.name}
                 </span>
               ))}
@@ -131,7 +131,7 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
             href={sanitizeExternalUrl(github.profileUrl) ?? '#'}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950"
+            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-950"
           >
             <span>GitHub Profile</span>
             <ExternalLink className="h-3.5 w-3.5" />
@@ -139,9 +139,13 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
         )}
       </BentoCard>
 
-      {/* Filter Pills + Search */}
+      {/* Apple Segmented Filter Pills + Search */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter projects by category">
+        <div
+          className="inline-flex flex-wrap gap-1 self-start rounded-full bg-muted-theme p-1"
+          role="tablist"
+          aria-label="Filter projects by category"
+        >
           {CATEGORIES.map((cat) => {
             const active = activeCat === cat.id;
             return (
@@ -154,17 +158,15 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
                   playTone(soundEnabled, 520, 0.045);
                   setActiveCat(cat.id);
                 }}
-                className={`relative min-h-[36px] rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
-                  active
-                    ? 'text-white dark:text-zinc-950'
-                    : 'border border-theme bg-[var(--bg-card)] text-muted-theme hover:text-[var(--text-primary)]'
+                className={`relative min-h-[32px] rounded-full px-3.5 py-1 text-xs font-medium transition ${
+                  active ? 'text-[var(--text-primary)]' : 'text-muted-theme hover:text-[var(--text-primary)]'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="project-filter-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                    className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-white"
+                    transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                    className="bento-elevated absolute inset-0 rounded-full shadow-xs"
                   />
                 )}
                 <span className="relative z-10">{cat.label}</span>
@@ -174,20 +176,20 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
         </div>
 
         <label className="relative flex items-center">
-          <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-muted-theme" />
+          <Search className="pointer-events-none absolute left-3.5 h-3.5 w-3.5 text-muted-theme" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search Kafka, Swift, React…"
             aria-label="Search projects"
-            className="min-h-[38px] w-full rounded-xl border border-theme bg-[var(--bg-card)] py-1.5 pl-8 pr-3 text-xs focus:border-orange-500 focus:outline-none sm:w-56"
+            className="min-h-[38px] w-full rounded-full border border-theme bg-[var(--bg-card)] py-1.5 pl-9 pr-4 text-xs focus:border-[#0071e3] focus:outline-none sm:w-56"
           />
         </label>
       </div>
 
       {/* Responsive 1 / 2 / 3 Column Project Grid */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {visibleProjects.map((project, idx) => {
           const liveRepo = repoMetaById.get(project.id);
           const safeGithub = sanitizeExternalUrl(project.githubUrl ?? liveRepo?.url);
@@ -200,12 +202,12 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 'some' }}
-              transition={{ duration: 0.3, delay: Math.min(idx * 0.04, 0.16) }}
-              className="bento-surface bento-tactile flex flex-col justify-between gap-3 rounded-3xl p-4 sm:p-5"
+              transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.16) }}
+              className="bento-surface bento-tactile flex flex-col justify-between gap-4 rounded-[28px] p-5 sm:p-6"
             >
               <div className="space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-orange-600 dark:text-orange-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-muted-theme px-2.5 py-0.5 font-mono text-[10px] font-medium text-muted-theme">
                     {project.visibilityNote ? <Lock className="h-3 w-3" /> : <Code2 className="h-3 w-3" />}
                     {project.badge}
                   </span>
@@ -225,10 +227,10 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
                 </div>
 
                 <div>
-                  <h3 className="font-display text-base font-bold tracking-tight sm:text-lg">
+                  <h3 className="font-display text-lg font-semibold tracking-tight">
                     {project.name}
                   </h3>
-                  <p className="text-[11px] font-medium text-muted-theme">{project.tagline}</p>
+                  <p className="text-[11px] text-muted-theme">{project.tagline}</p>
                 </div>
 
                 <p className="line-clamp-2 text-xs leading-relaxed text-muted-theme">
@@ -239,27 +241,27 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
                   {project.stack.slice(0, 3).map((tech) => (
                     <span
                       key={tech}
-                      className="rounded-lg border border-theme bg-muted-theme px-2 py-0.5 font-mono text-[10px] font-medium"
+                      className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 font-mono text-[10px] text-muted-theme"
                     >
                       {tech}
                     </span>
                   ))}
                   {project.stack.length > 3 && (
-                    <span className="rounded-lg bg-muted-theme px-2 py-0.5 font-mono text-[10px] text-muted-theme">
+                    <span className="rounded-full bg-muted-theme px-2 py-0.5 font-mono text-[10px] text-muted-theme">
                       +{project.stack.length - 3}
                     </span>
                   )}
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-theme pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-theme pt-3.5">
                 <button
                   type="button"
                   onClick={() => {
                     playTone(soundEnabled, 590, 0.05);
                     setSelectedProject(project);
                   }}
-                  className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-muted-theme px-3 py-1.5 text-xs font-semibold transition hover:bg-orange-500 hover:text-zinc-950"
+                  className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs font-medium transition hover:bg-[#0071e3] hover:text-white"
                 >
                   <Layers className="h-3.5 w-3.5" />
                   Architecture
@@ -271,7 +273,7 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
                       href={safeLive}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[#0071e3] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0077ed]"
                     >
                       <span>Live</span>
                       <ExternalLink className="h-3 w-3" />
@@ -282,7 +284,7 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
                       href={safeGithub}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-theme px-2.5 py-1.5 text-xs font-semibold hover:border-orange-500"
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-theme px-3 py-1.5 text-xs font-medium hover:border-zinc-400"
                     >
                       <GitHubIcon className="h-3.5 w-3.5" />
                       <span>Repo</span>
@@ -303,7 +305,7 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
               playTone(soundEnabled, 510, 0.05);
               setShowAll((v) => !v);
             }}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-theme bg-[var(--bg-card)] px-4 py-2 font-mono text-xs font-semibold transition hover:border-orange-500"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-theme bg-[var(--bg-card)] px-5 py-2 text-xs font-medium transition hover:border-zinc-400"
           >
             {showAll ? (
               <>
@@ -320,7 +322,7 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
         </div>
       )}
 
-      {/* Architecture Deep-Dive Modal */}
+      {/* Frosted Architecture Sheet Modal */}
       <AnimatePresence>
         {selectedProject && (
           <motion.div
@@ -331,21 +333,21 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-xs sm:p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-md sm:p-4"
           >
             <motion.div
-              initial={{ scale: 0.94, y: 16 }}
+              initial={{ scale: 0.96, y: 12 }}
               animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.95, y: 12 }}
+              exit={{ scale: 0.96, y: 8 }}
               onClick={(e) => e.stopPropagation()}
-              className="bento-surface max-h-[86vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-5 sm:p-6"
+              className="bento-elevated max-h-[86vh] w-full max-w-2xl overflow-y-auto rounded-[28px] p-6 shadow-2xl sm:p-7"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <span className="font-mono text-xs font-semibold uppercase text-orange-500">
+                  <span className="font-mono text-[11px] font-medium uppercase text-[#0071e3] dark:text-[#2997ff]">
                     {selectedProject.badge}
                   </span>
-                  <h3 className="mt-1 font-display text-xl font-bold sm:text-2xl">
+                  <h3 className="mt-1 font-display text-xl font-semibold sm:text-2xl">
                     {selectedProject.name}
                   </h3>
                   <p className="text-xs text-muted-theme sm:text-sm">{selectedProject.tagline}</p>
@@ -354,61 +356,61 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
                   type="button"
                   onClick={() => setSelectedProject(null)}
                   aria-label="Close modal"
-                  className="rounded-xl border border-theme p-2 text-muted-theme hover:text-[var(--text-primary)]"
+                  className="rounded-full border border-theme p-2 text-muted-theme hover:text-[var(--text-primary)]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <p className="mt-3 text-sm leading-relaxed text-muted-theme">
+              <p className="mt-4 text-sm leading-relaxed text-muted-theme">
                 {selectedProject.summary}
               </p>
 
-              <div className="mt-4 rounded-2xl border border-theme bg-muted-theme/70 p-3.5">
-                <div className="mb-2 font-mono text-[10px] font-bold uppercase tracking-wider text-muted-theme">
+              <div className="mt-5 rounded-2xl border border-theme bg-[var(--bg-card)] p-4">
+                <div className="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-theme">
                   System Flow
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {selectedProject.architectureFlow.map((node, index) => (
                     <div key={node} className="flex items-center gap-1.5">
-                      <span className="rounded-xl border border-theme bg-[var(--bg-card)] px-2.5 py-1 font-mono text-[11px] font-semibold">
+                      <span className="rounded-full border border-theme bg-[var(--bg-elevated)] px-3 py-1 font-mono text-[11px] font-medium">
                         {node}
                       </span>
                       {index < selectedProject.architectureFlow.length - 1 && (
-                        <ArrowRight className="h-3.5 w-3.5 text-orange-500" />
+                        <ArrowRight className="h-3.5 w-3.5 text-muted-theme" />
                       )}
                     </div>
                   ))}
                 </div>
               </div>
 
-              <ul className="mt-4 space-y-2 text-xs sm:text-sm">
+              <ul className="mt-5 space-y-2 text-xs sm:text-sm">
                 {selectedProject.highlights.map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500" />
+                  <li key={item} className="flex items-start gap-2.5">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0071e3]" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
 
-              <div className="mt-4 flex flex-wrap gap-1.5">
+              <div className="mt-5 flex flex-wrap gap-1.5">
                 {selectedProject.stack.map((tech) => (
                   <span
                     key={tech}
-                    className="rounded-lg border border-theme bg-muted-theme px-2 py-0.5 font-mono text-[11px]"
+                    className="rounded-full bg-muted-theme px-2.5 py-0.5 font-mono text-[11px]"
                   >
                     {tech}
                   </span>
                 ))}
               </div>
 
-              <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <div className="mt-6 flex flex-wrap justify-end gap-2">
                 {sanitizeExternalUrl(selectedProject.liveUrl) && (
                   <a
                     href={sanitizeExternalUrl(selectedProject.liveUrl) ?? '#'}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0071e3] px-4 py-2 text-xs font-medium text-white"
                   >
                     <span>Open Live App</span>
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -419,7 +421,7 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
                     href={sanitizeExternalUrl(selectedProject.githubUrl) ?? '#'}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white dark:bg-white dark:text-zinc-950"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white dark:bg-white dark:text-zinc-950"
                   >
                     <GitHubIcon className="h-4 w-4" />
                     <span>Source on GitHub</span>

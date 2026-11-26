@@ -196,25 +196,29 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
   const secs = String(secondsLeft % 60).padStart(2, '0');
 
   return (
-    <section id="toybox" className="space-y-4">
+    <section id="toybox" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-orange-500">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-[#0071e3] dark:text-[#2997ff]">
             Interactive Playground
           </span>
-          <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-            The Playful Toybox
+          <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+            The Playful Toybox.
           </h2>
         </div>
         <p className="text-xs text-muted-theme sm:text-sm">
-          Switch toys without clutter — thumb-friendly on phones & tablets.
+          Tap a mode to play with microservices, terminal, calm bubbles, or focus sprints.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Single Interactive Toy Stage */}
-        <BentoCard className="flex flex-col justify-between gap-4 lg:col-span-8" tactile={false}>
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Select interactive toy">
+        <BentoCard className="flex flex-col justify-between gap-5 lg:col-span-8" tactile={false}>
+          <div
+            className="inline-flex flex-wrap gap-1 self-start rounded-full bg-muted-theme p-1"
+            role="tablist"
+            aria-label="Select interactive toy"
+          >
             {TOY_TABS.map((tab) => {
               const active = activeToy === tab.id;
               return (
@@ -227,13 +231,18 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                     playTone(soundEnabled, 520, 0.045);
                     setActiveToy(tab.id);
                   }}
-                  className={`min-h-[38px] rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
-                    active
-                      ? 'bg-zinc-900 text-white dark:bg-orange-500 dark:text-zinc-950'
-                      : 'border border-theme bg-muted-theme text-muted-theme hover:text-[var(--text-primary)]'
+                  className={`relative min-h-[34px] rounded-full px-3.5 py-1 text-xs font-medium transition ${
+                    active ? 'text-[var(--text-primary)]' : 'text-muted-theme hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  {tab.label}
+                  {active && (
+                    <motion.span
+                      layoutId="toy-pill"
+                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      className="bento-elevated absolute inset-0 rounded-full shadow-xs"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
                 </button>
               );
             })}
@@ -243,28 +252,28 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-sky-600 dark:text-sky-300">
-                    <Activity className="h-3.5 w-3.5" />
+                  <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-theme">
+                    <Activity className="h-3.5 w-3.5 text-[#0071e3] dark:text-[#2997ff]" />
                     PayFlow Event Pipeline
                   </span>
-                  <h3 className="font-display text-lg font-bold">Kafka Sliding-Window Simulator</h3>
+                  <h3 className="mt-0.5 font-display text-lg font-semibold">Kafka Sliding-Window Simulator</h3>
                 </div>
                 <div className="text-right font-mono text-xs">
-                  <div className="font-bold text-emerald-600 dark:text-emerald-400">
+                  <div className="font-semibold text-emerald-600 dark:text-emerald-400">
                     {processedCount.toLocaleString()} OK
                   </div>
                   <div className="text-rose-500">{fraudBlocked} Blocked</div>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-theme bg-muted-theme/70 p-3.5 sm:p-4">
-                <div className="grid grid-cols-3 gap-2 text-center font-mono text-[11px] font-semibold">
-                  <div className="rounded-xl border border-theme bg-[var(--bg-card)] px-2 py-2">1. API</div>
-                  <div className="rounded-xl border border-theme bg-[var(--bg-card)] px-2 py-2">2. Kafka mTLS</div>
-                  <div className="rounded-xl border border-theme bg-[var(--bg-card)] px-2 py-2">3. Fraud Check</div>
+              <div className="bento-elevated rounded-2xl p-4">
+                <div className="grid grid-cols-3 gap-2 text-center font-mono text-[11px] font-medium text-muted-theme">
+                  <div className="rounded-xl bg-muted-theme px-2 py-2">1. API</div>
+                  <div className="rounded-xl bg-muted-theme px-2 py-2">2. Kafka mTLS</div>
+                  <div className="rounded-xl bg-muted-theme px-2 py-2">3. Fraud Check</div>
                 </div>
 
-                <div className="mt-3 flex min-h-10 flex-wrap items-center gap-2">
+                <div className="mt-3.5 flex min-h-10 flex-wrap items-center gap-2">
                   {packets.length === 0 ? (
                     <span className="font-mono text-xs text-muted-theme">
                       Trigger an event below to watch sliding-window checks…
@@ -275,8 +284,8 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                         key={packet.id}
                         initial={{ scale: 0.7, opacity: 0, x: -10 }}
                         animate={{ scale: 1, opacity: 1, x: packet.stage * 36 }}
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[11px] font-bold text-white ${
-                          packet.flagged ? 'bg-rose-500' : 'bg-emerald-500'
+                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-mono text-[11px] font-medium text-white ${
+                          packet.flagged ? 'bg-rose-500' : 'bg-emerald-600'
                         }`}
                       >
                         {packet.flagged ? <ShieldAlert className="h-3 w-3" /> : <Zap className="h-3 w-3" />}
@@ -291,7 +300,7 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                 <button
                   type="button"
                   onClick={() => dispatchPayment(48, 1, false)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0071e3] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#0077ed]"
                 >
                   <Send className="h-3.5 w-3.5" />
                   Send Payment ($48)
@@ -299,15 +308,15 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                 <button
                   type="button"
                   onClick={() => dispatchPayment(120, 5, false)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-theme bg-[var(--bg-elevated)] px-4 py-2 text-xs font-medium transition hover:border-zinc-400"
                 >
-                  <Zap className="h-3.5 w-3.5" />
+                  <Zap className="h-3.5 w-3.5 text-amber-500" />
                   Velocity Burst (5x)
                 </button>
                 <button
                   type="button"
                   onClick={() => dispatchPayment(9950, 1, true)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-500"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-medium text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-400"
                 >
                   <ShieldAlert className="h-3.5 w-3.5" />
                   Anomaly ($9,950)
@@ -319,18 +328,18 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
           {activeToy === 'terminal' && (
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <TerminalIcon className="h-4 w-4 text-orange-500" />
-                <h3 className="font-display text-lg font-bold">shubham@pune:~$ Shell</h3>
+                <TerminalIcon className="h-4 w-4 text-muted-theme" />
+                <h3 className="font-display text-lg font-semibold">shubham@pune:~$ Shell</h3>
               </div>
 
-              <div className="flex h-44 flex-col justify-end overflow-y-auto rounded-2xl bg-zinc-950 p-3.5 font-mono text-xs text-zinc-100">
+              <div className="flex h-44 flex-col justify-end overflow-y-auto rounded-2xl border border-theme bg-[#111113] p-4 font-mono text-xs text-zinc-100">
                 <div className="space-y-1.5">
                   {termLines.map((line) => (
                     <div key={line.id}>
                       {line.kind === 'input' ? (
-                        <span className="text-amber-300">$ {line.text}</span>
+                        <span className="text-sky-400">$ {line.text}</span>
                       ) : (
-                        <span className="text-emerald-300">{line.text}</span>
+                        <span className="text-zinc-300">{line.text}</span>
                       )}
                     </div>
                   ))}
@@ -340,9 +349,9 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                     e.preventDefault();
                     runTerminalCommand(termInput);
                   }}
-                  className="mt-2 flex items-center gap-2 border-t border-white/10 pt-2"
+                  className="mt-2.5 flex items-center gap-2 border-t border-white/10 pt-2.5"
                 >
-                  <span className="text-orange-400">$</span>
+                  <span className="text-[#2997ff]">$</span>
                   <input
                     type="text"
                     value={termInput}
@@ -360,7 +369,7 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                     key={cmd}
                     type="button"
                     onClick={() => runTerminalCommand(cmd)}
-                    className="min-h-[34px] rounded-lg border border-theme bg-muted-theme px-2.5 py-1 font-mono text-[11px] font-medium hover:border-orange-500/60"
+                    className="min-h-[32px] rounded-full border border-theme bg-[var(--bg-elevated)] px-3 py-1 font-mono text-[11px] font-medium text-muted-theme hover:text-[var(--text-primary)]"
                   >
                     {cmd}
                   </button>
@@ -370,13 +379,13 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
           )}
 
           {activeToy === 'bubbles' && (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="font-mono text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
                     Pop & Bloom · {popXp} XP
                   </span>
-                  <h3 className="font-display text-lg font-bold">Calm Bubble Wrap</h3>
+                  <h3 className="font-display text-lg font-semibold">Calm Bubble Wrap</h3>
                 </div>
                 <button
                   type="button"
@@ -384,44 +393,44 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                     playTone(soundEnabled, 420, 0.06);
                     setPopped(Array(16).fill(false));
                   }}
-                  className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-theme px-3 py-1 font-mono text-xs text-muted-theme hover:text-[var(--text-primary)]"
+                  className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-theme bg-[var(--bg-elevated)] px-3 py-1 font-mono text-xs text-muted-theme hover:text-[var(--text-primary)]"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
+                  <RotateCcw className="h-3 w-3" />
                   Refill
                 </button>
               </div>
 
-              <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+              <div className="flex flex-col items-center justify-between gap-5 sm:flex-row">
                 <div className="grid grid-cols-4 gap-2.5">
                   {popped.map((isPopped, idx) => (
                     <motion.button
                       key={idx}
                       type="button"
-                      whileTap={{ scale: 0.8 }}
+                      whileTap={{ scale: 0.82 }}
                       onClick={() => toggleBubble(idx)}
                       aria-label={`Bubble ${idx + 1} ${isPopped ? 'popped' : 'unpopped'}`}
                       className={`h-11 w-11 rounded-full border transition ${
                         isPopped
-                          ? 'scale-90 border-dashed border-theme bg-muted-theme opacity-45'
-                          : 'border-zinc-900/20 bg-gradient-to-br from-amber-300 via-rose-300 to-violet-300 shadow-sm hover:scale-105'
+                          ? 'scale-90 border-dashed border-theme bg-muted-theme opacity-40'
+                          : 'border-theme bg-gradient-to-br from-sky-200 via-indigo-200 to-emerald-200 shadow-xs hover:scale-105 dark:from-sky-500/35 dark:via-indigo-500/35 dark:to-emerald-500/35'
                       }`}
                     />
                   ))}
                 </div>
 
-                <div className="flex min-w-[130px] flex-col items-center rounded-2xl border border-theme bg-muted-theme/70 px-5 py-4 text-center">
+                <div className="bento-elevated flex min-w-[140px] flex-col items-center rounded-2xl px-6 py-5 text-center">
                   <Flower2
-                    className={`h-12 w-12 transition-transform duration-300 ${
+                    className={`h-11 w-11 transition-transform duration-300 ${
                       bloomStage === 3
                         ? 'scale-125 text-rose-500'
                         : bloomStage === 2
                           ? 'scale-110 text-emerald-500'
                           : bloomStage === 1
-                            ? 'text-lime-500'
+                            ? 'text-teal-500'
                             : 'scale-90 text-muted-theme'
                     }`}
                   />
-                  <span className="mt-2 font-mono text-xs font-semibold">
+                  <span className="mt-2 font-mono text-xs font-medium">
                     {bloomStage === 3
                       ? 'Full Lotus'
                       : bloomStage === 2
@@ -436,24 +445,24 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
           )}
 
           {activeToy === 'focus' && (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <Timer className="h-4 w-4 text-violet-500" />
-                  <h3 className="font-display text-lg font-bold">Productivity Pod</h3>
+                  <Timer className="h-4 w-4 text-[#0071e3] dark:text-[#2997ff]" />
+                  <h3 className="font-display text-lg font-semibold">Productivity Pod</h3>
                 </div>
-                <div className="flex rounded-xl border border-theme bg-muted-theme p-0.5 font-mono text-xs">
+                <div className="flex rounded-full bg-muted-theme p-1 font-mono text-[11px]">
                   <button
                     type="button"
                     onClick={() => setTimerMode('sprint')}
-                    className={`rounded-lg px-2.5 py-1 ${timerMode === 'sprint' ? 'bg-[var(--bg-card)] font-bold shadow-xs' : 'text-muted-theme'}`}
+                    className={`rounded-full px-3 py-1 ${timerMode === 'sprint' ? 'bento-elevated font-semibold shadow-xs' : 'text-muted-theme'}`}
                   >
                     Sprint
                   </button>
                   <button
                     type="button"
                     onClick={() => setTimerMode('breathe')}
-                    className={`rounded-lg px-2.5 py-1 ${timerMode === 'breathe' ? 'bg-[var(--bg-card)] font-bold shadow-xs' : 'text-muted-theme'}`}
+                    className={`rounded-full px-3 py-1 ${timerMode === 'breathe' ? 'bento-elevated font-semibold shadow-xs' : 'text-muted-theme'}`}
                   >
                     Breathe
                   </button>
@@ -461,8 +470,8 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
               </div>
 
               {timerMode === 'sprint' ? (
-                <div className="flex flex-col items-center gap-3 rounded-2xl border border-theme bg-muted-theme/70 p-4">
-                  <div className="font-mono text-4xl font-extrabold tracking-tight">
+                <div className="bento-elevated flex flex-col items-center gap-3.5 rounded-2xl p-5">
+                  <div className="font-mono text-4xl font-semibold tracking-tight">
                     {mins}:{secs}
                   </div>
                   <div className="flex flex-wrap justify-center gap-1.5">
@@ -475,10 +484,10 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                           setPresetIdx(idx);
                           setSecondsLeft(preset.seconds);
                         }}
-                        className={`min-h-[34px] rounded-lg px-3 py-1 font-mono text-xs ${
+                        className={`min-h-[32px] rounded-full px-3 py-1 font-mono text-xs ${
                           presetIdx === idx
-                            ? 'bg-violet-600 font-bold text-white'
-                            : 'bg-[var(--bg-card)] text-muted-theme'
+                            ? 'bg-[#0071e3] font-medium text-white'
+                            : 'bg-muted-theme text-muted-theme'
                         }`}
                       >
                         {preset.label}
@@ -492,7 +501,7 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                         playTone(soundEnabled, 560, 0.06);
                         setTimerRunning((r) => !r);
                       }}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-1.5 text-xs font-semibold text-white dark:bg-white dark:text-zinc-950"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-zinc-900 px-5 py-1.5 text-xs font-medium text-white dark:bg-white dark:text-zinc-950"
                     >
                       {timerRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                       {timerRunning ? 'Pause' : 'Start Flow'}
@@ -503,18 +512,18 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                         setTimerRunning(false);
                         setSecondsLeft(FOCUS_PRESETS[presetIdx].seconds);
                       }}
-                      className="min-h-[38px] rounded-xl border border-theme px-3 py-1.5 text-xs font-medium text-muted-theme"
+                      className="min-h-[38px] rounded-full border border-theme px-4 py-1.5 text-xs font-medium text-muted-theme"
                     >
                       Reset
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-theme bg-muted-theme/70 p-5">
+                <div className="bento-elevated flex flex-col items-center justify-center gap-3 rounded-2xl p-6">
                   <motion.div
-                    animate={{ scale: [0.8, 1.18, 1.18, 0.8, 0.8] }}
+                    animate={{ scale: [0.82, 1.15, 1.15, 0.82, 0.82] }}
                     transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-                    className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-sky-500 text-xs font-bold text-zinc-950 shadow-md"
+                    className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-sky-400/80 to-emerald-400/80 text-xs font-semibold text-zinc-950 shadow-sm"
                   >
                     4-4-4-4
                   </motion.div>
@@ -528,25 +537,25 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
         </BentoCard>
 
         {/* Compact Side Bento Stack */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
           <BentoCard className="flex flex-col justify-between gap-3" delay={0.05}>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-rose-500">
-                <Dumbbell className="h-4 w-4" />
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-muted-theme">
+                <Dumbbell className="h-3.5 w-3.5 text-emerald-500" />
                 STAMINA STREAK
               </span>
-              <span className="rounded-full bg-rose-500/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-600 dark:text-rose-300">
+              <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-600 dark:text-emerald-300">
                 {FITNESS_HABIT.streakLabel}
               </span>
             </div>
             <p className="text-xs leading-relaxed text-muted-theme">{FITNESS_HABIT.summary}</p>
-            <div className="grid grid-cols-7 gap-1">
+            <div className="grid grid-cols-7 gap-1.5">
               {FITNESS_HABIT.days.map((item, idx) => (
                 <div
                   key={`${item.day}-${idx}`}
-                  className={`flex flex-col items-center rounded-xl border py-1.5 font-mono text-[10px] font-bold ${
+                  className={`flex flex-col items-center rounded-xl border py-1.5 font-mono text-[10px] font-medium ${
                     item.active
-                      ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      ? 'border-emerald-500/25 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
                       : 'border-theme bg-muted-theme text-muted-theme'
                   }`}
                 >
@@ -559,7 +568,7 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
 
           <BentoCard className="flex flex-col justify-between gap-2.5" delay={0.08}>
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-orange-500">
+              <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#0071e3] dark:text-[#2997ff]">
                 <HelpCircle className="h-3.5 w-3.5" />
                 1000+ WHY · {currentWhy.topic.toUpperCase()}
               </span>
@@ -569,13 +578,13 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                   playTone(soundEnabled, 610, 0.05, 'triangle');
                   setWhyIdx((i) => (i + 1) % CURIOSITY_WHYS.length);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg bg-amber-400 px-2.5 py-1 text-[11px] font-bold text-zinc-950 hover:bg-amber-300"
+                className="inline-flex items-center gap-1 rounded-full border border-theme bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium transition hover:border-zinc-400"
               >
                 <RefreshCw className="h-3 w-3" />
                 Flip
               </button>
             </div>
-            <div className="font-display text-sm font-bold leading-snug">{currentWhy.question}</div>
+            <div className="font-display text-sm font-semibold leading-snug">{currentWhy.question}</div>
             <p className="text-xs leading-relaxed text-muted-theme">{currentWhy.answer}</p>
           </BentoCard>
         </div>
