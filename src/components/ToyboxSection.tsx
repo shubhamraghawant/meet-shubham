@@ -14,7 +14,7 @@ import {
   Zap,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { EXPERIENCE, PODCASTS, PROFILE } from '../data/profile';
+import { CREATOR_VENTURES, EXPERIENCE, FITNESS_HABIT, PODCASTS, PROFILE } from '../data/profile';
 import { playBubblePop, playPacketTick, playSparkChime, playTone } from '../utils/sound';
 import { BentoCard } from './BentoCard';
 
@@ -36,7 +36,16 @@ interface TerminalLine {
   text: string;
 }
 
-const QUICK_COMMANDS = ['whoami', 'ls projects', 'hobbies', 'podcasts', 'motto', 'contact', 'confetti'] as const;
+const QUICK_COMMANDS = [
+  'whoami',
+  'gear',
+  'hobbies',
+  'creator',
+  'fitness',
+  'podcasts',
+  'motto',
+  'confetti',
+] as const;
 
 const FOCUS_PRESETS = [
   { label: '1m Reset', seconds: 60 },
@@ -95,29 +104,36 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
       return;
     }
 
-    let response = `Command not found: "${cmd}". Try: help, whoami, ls projects, hobbies, podcasts, motto, contact, confetti`;
+    let response = `Command not found: "${cmd}". Try: help, whoami, gear, hobbies, creator, fitness, podcasts, ls projects, motto, contact, confetti`;
     if (cmd === 'help') {
       response =
-        'Available: whoami | ls projects | hobbies | podcasts | books | motto | contact | sudo hire | confetti | clear';
+        'Available: whoami | gear | hobbies | creator | fitness | podcasts | books | ls projects | motto | contact | sudo hire | confetti | clear';
     } else if (cmd === 'whoami') {
-      response = `${PROFILE.name} — ${PROFILE.title} in ${PROFILE.location}. Java 21, Spring Boot, Kafka, AWS, Kubernetes & AI tooling.`;
+      response = `${PROFILE.greetingMarathi} ${PROFILE.name} — ${PROFILE.title} (${PROFILE.location}). Java 21, Spring Boot, Kafka, AWS, Kubernetes & Cursor AI.`;
+    } else if (cmd === 'gear') {
+      response =
+        'Desk: MacBook Air M5 + Dual Monitors + Tactile Mechanical Keyboard • Mobile: iPhone 16 Pro Max • Editor: Cursor AI';
+    } else if (cmd === 'creator') {
+      response = CREATOR_VENTURES.map((v) => `${v.name} (${v.badge})`).join(' | ');
+    } else if (cmd === 'fitness') {
+      response = `${FITNESS_HABIT.streakLabel} — ${FITNESS_HABIT.coastalRoutine}`;
     } else if (cmd === 'ls projects') {
       response =
         'tap/  payflow/  loglens/  taskpulse/  smarthire/  feelgood-productivity/  rentflow/  vidyasphere/  reelforge/  tech-richie/';
     } else if (cmd === 'hobbies') {
       response =
-        'Latest Phones/Laptops, Android/iOS & AI models • Avid Book Reader • Productivity Systems • Tech Podcasts';
+        'Gadgets & AI models • Reading & 1000+ Why Book • Astronomy, Aviation & Botany • 6-Day Gym & Trekking • Tech Podcasts';
     } else if (cmd === 'podcasts') {
       response = PODCASTS.map((p) => `• ${p.name}`).join('  ');
     } else if (cmd === 'books') {
       response =
-        'Favorite themes: Feel-Good Productivity, Distributed Systems, Tech Builders & Brain Training.';
+        'Favorite themes: Feel-Good Productivity, Distributed Systems, Astronomy/Aviation/Mind & authoring 1000+ Why.';
     } else if (cmd === 'motto') {
       response = `"${PROFILE.motto}" — ${PROFILE.mottoAuthor}`;
     } else if (cmd === 'contact') {
       response = `Email: ${PROFILE.email} | Phone/WhatsApp: ${PROFILE.phoneDisplay} | X: @SRaghawant`;
     } else if (cmd === 'sudo hire') {
-      response = `Access granted! Ping ${PROFILE.email} or WhatsApp ${PROFILE.phoneDisplay}.`;
+      response = `Access granted! Remote or Pune Hybrid ready — ping ${PROFILE.email} or WhatsApp ${PROFILE.phoneDisplay}.`;
       playSparkChime(soundEnabled);
     } else if (cmd === 'confetti') {
       response = 'Launching celebratory particles! 🚀';

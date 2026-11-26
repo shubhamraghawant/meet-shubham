@@ -86,6 +86,9 @@ export function HeroSection({ avatarUrl, soundEnabled, onNotify }: HeroSectionPr
               <MapPin className="h-3.5 w-3.5 text-orange-500" />
               {PROFILE.location}
             </span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/12 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+              {PROFILE.greetingMarathi}
+            </span>
           </div>
 
           <div className="space-y-3">

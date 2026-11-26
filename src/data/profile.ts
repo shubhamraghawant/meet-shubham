@@ -43,7 +43,7 @@ export interface PodcastItem {
 }
 
 export interface TechRadarGroup {
-  id: 'hardware' | 'software' | 'ai';
+  id: 'desk' | 'hardware' | 'software' | 'ai';
   label: string;
   subtitle: string;
   items: {
@@ -62,6 +62,20 @@ export interface BookTopic {
   note: string;
 }
 
+export interface CreatorVenture {
+  id: string;
+  name: string;
+  badge: string;
+  summary: string;
+  accent: string;
+}
+
+export interface CuriosityWhy {
+  question: string;
+  answer: string;
+  topic: string;
+}
+
 export interface ExperienceItem {
   id: string;
   role: string;
@@ -75,26 +89,28 @@ export const PROFILE = {
   name: 'Shubham Raghawant',
   firstName: 'Shubham',
   monogram: 'SR',
-  title: 'Software Engineer & AI Builder',
+  greetingMarathi: 'नमस्कार!',
+  title: 'AI Software Engineer & Distributed Backend Architect',
   subtitle:
-    'Java 21 · Spring Boot · Apache Kafka · AWS · Kubernetes · AI-Assisted Engineering',
-  location: 'Pune, India',
+    'Java 21 · Spring Boot · Apache Kafka · AWS · Kubernetes · Cursor AI & Agentic Tooling',
+  location: 'Pune ↔ Alibag, India',
   timezone: 'Asia/Kolkata',
   motto: "DO WHAT YOU CAN'T",
   mottoAuthor: 'Casey Neistat',
-  availability: 'Open to SSE / Platform & AI Roles',
+  availability: 'Open to Remote (Global) & Pune Hybrid · SSE / AI',
   githubUsername: 'shubhamraghawant',
   avatarUrl: 'https://avatars.githubusercontent.com/u/93189157?v=4',
   email: 'shubhamraghawant@gmail.com',
   phoneDisplay: '+91 91463 90766',
   phoneE164: '+919146390766',
   whatsappUrl: 'https://wa.me/919146390766',
-  bio: 'I architect resilient backend systems in Java & Spring Boot by day, build AI developer tooling that multiplies engineering velocity, and obsess over consumer tech, books, and intentional productivity.',
+  bio: 'Java & Spring Boot backend engineer by craft, Cursor-certified AI builder by obsession. Off the clock between Pune and coastal Alibag, I lift 6 days a week, binge tech podcasts, devour books, dissect new hardware & AI launches, and ship playful side ventures.',
   builderNotes: [
-    'Mechanical Engineering grad (PCCOE) who pivoted via CDAC into mission-critical distributed backend systems.',
-    'Founded TAP from an empty repo: 815+ automated tests, 32 mTLS Kafka topics, and AI Jira-to-test authoring.',
-    'Resolved 80+ production incidents (P1/P2 included) at 90% SLA across Tier-1 telecom activation stacks.',
-    'Onboarded & mentored 20+ engineers with a 922-line engineering runbook, cutting ramp-up time by ~90%.',
+    'Mechanical Engineering grad (PCCOE) who pivoted via CDAC into Tier-1 distributed backend engineering.',
+    'Founded TAP from an empty repo: ~120K lines, 815+ automated tests, 32 mTLS Kafka topics & AI test authoring.',
+    'Cursor AI certified (Dec 2025) and active contributor to Amdocs’ DevPack AI-enabled engineering initiative.',
+    'Resolved 80+ production incidents (P1/P2) at 90% SLA & mentored 20+ engineers with a 922-line onboarding runbook.',
+    'Runs Trrendzz (~2.5K YouTube subscribers), builds Ghumzo travel experiences & authors “1000+ Why” for curious kids.',
   ],
 } as const;
 
@@ -113,7 +129,7 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
     handle: 'in/shubham-raghawant',
     href: 'https://www.linkedin.com/in/shubham-raghawant',
     accent: 'from-sky-600 to-blue-700 text-white',
-    description: 'Career highlights, endorsements & engineering leadership',
+    description: 'Career highlights, AI insights & engineering leadership',
   },
   {
     id: 'x',
@@ -129,7 +145,7 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
     handle: '@raghawant_shubham_rs',
     href: 'https://www.instagram.com/raghawant_shubham_rs/',
     accent: 'from-pink-500 via-rose-500 to-amber-500 text-white',
-    description: 'Life outside the terminal, daily moments & reels',
+    description: 'Pune–Alibag life, gym stamina & visual moments',
   },
   {
     id: 'threads',
@@ -153,7 +169,7 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
     handle: 'shubhamraghawant@gmail.com',
     href: 'mailto:shubhamraghawant@gmail.com',
     accent: 'from-orange-500 to-rose-500 text-white',
-    description: 'Direct inbox for engineering roles & collaborations',
+    description: 'Direct inbox for remote / Pune hybrid roles & collabs',
   },
   {
     id: 'phone',
@@ -168,35 +184,57 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
 
 export const TECH_RADAR: TechRadarGroup[] = [
   {
-    id: 'hardware',
-    label: 'Hardware & Gear',
-    subtitle: 'Always tracking silicon leaps, battery endurance & industrial design',
+    id: 'desk',
+    label: 'Daily Gear',
+    subtitle: 'My minimal Apple-powered engineering desk & everyday carry',
     items: [
       {
-        title: 'Flagship Smartphones',
-        detail: 'Camera pipelines, custom SoCs, LTPO displays, and real-world thermal sustain.',
+        title: 'MacBook Air M5 + Dual Displays',
+        detail: 'Clamshell workstation on a clean all-white dual-motor desk setup.',
+        tag: 'macOS',
+      },
+      {
+        title: 'iPhone 16 Pro Max',
+        detail: 'Daily driver for photography, mobile AI testing, podcasts & on-the-go commits.',
+        tag: 'iOS',
+      },
+      {
+        title: 'Tactile Mechanical Keyboard',
+        detail: 'Understated non-gaming aesthetic with crisp, clacky tactile switches.',
+        tag: 'Desk Gear',
+      },
+    ],
+  },
+  {
+    id: 'hardware',
+    label: 'Hardware & Gadgets',
+    subtitle: 'Always tracking silicon leaps, battery endurance & camera tech',
+    items: [
+      {
+        title: 'Flagship & Compact Smartphones',
+        detail: 'Comparing camera pipelines, thermal sustain & compact powerhouses.',
         tag: 'Phones',
       },
       {
-        title: 'Apple Silicon & Laptops',
-        detail: 'Performance-per-watt benchmarks, unified memory bandwidth, and crisp keyboards.',
-        tag: 'Laptops',
+        title: 'Smart Rings & Fitness Trackers',
+        detail: 'Exploring Apple Watch, WHOOP & sleep/stamina telemetry ecosystems.',
+        tag: 'Wearables',
       },
       {
-        title: 'Wearables & Audio',
-        detail: 'Low-latency spatial audio, ANC tuning, and health telemetry sensors.',
-        tag: 'Audio',
+        title: 'Laptops & Custom Silicon',
+        detail: 'Performance-per-watt benchmarks, unified memory & crisp displays.',
+        tag: 'Silicon',
       },
     ],
   },
   {
     id: 'software',
-    label: 'OS & Platforms',
-    subtitle: 'Comparing Android & iOS design languages, smoothness & ecosystem polish',
+    label: 'OS & Productivity',
+    subtitle: 'Comparing Android & iOS UX polish and zero-friction focus apps',
     items: [
       {
         title: 'Android & iOS Releases',
-        detail: 'System-level animations, on-device privacy sandboxing, and cross-device continuity.',
+        detail: 'System animations, Apple Intelligence / Gemini UX & cross-device continuity.',
         tag: 'Mobile OS',
       },
       {
@@ -205,8 +243,8 @@ export const TECH_RADAR: TechRadarGroup[] = [
         tag: 'Desktop',
       },
       {
-        title: 'Productive Tooling',
-        detail: 'Keyboard-first workflows, zero-friction note capture, and focus automation.',
+        title: 'Intentional Productivity Apps',
+        detail: 'Comparing Apple Reminders, Things, TickTick & custom Pomodoro flows.',
         tag: 'Workflows',
       },
     ],
@@ -214,21 +252,21 @@ export const TECH_RADAR: TechRadarGroup[] = [
   {
     id: 'ai',
     label: 'AI Frontier Models',
-    subtitle: 'Testing every major model release, agent harness & local inference stack',
+    subtitle: 'Cursor-certified engineer testing major model launches & MCP tooling',
     items: [
       {
-        title: 'Reasoning & Coding LLMs',
-        detail: 'Evaluating multi-file refactoring, tool calling accuracy, and context adherence.',
-        tag: 'LLMs',
+        title: 'Cursor AI & Agentic Coding',
+        detail: 'Certified Dec 2025; turning complex multi-service tickets into shipped PRs fast.',
+        tag: 'AI Dev',
       },
       {
-        title: 'MCP & Agentic Workflows',
-        detail: 'Turning raw tickets & docs into deterministic tests (just like TAP at Amdocs).',
+        title: 'MCP & Knowledge-Backed Agents',
+        detail: 'Designing prompt templates, skills & deterministic test harnesses (TAP).',
         tag: 'Agents',
       },
       {
-        title: 'On-Device & Edge AI',
-        detail: 'Zero-server browser tools, prompt engineering, and fast local quantization.',
+        title: 'On-Device & Zero-Server AI',
+        detail: 'Building local-first browser & video synthesis tools without heavy cloud bills.',
         tag: 'Edge AI',
       },
     ],
@@ -259,7 +297,7 @@ export const PODCASTS: PodcastItem[] = [
     name: 'Mark Gurman / Power On',
     hosts: 'Mark Gurman (Bloomberg Tech)',
     vibe: 'Silicon roadmaps, upcoming Apple hardware cycles & next-gen OS intelligence',
-    topics: ['Roadmaps', 'Apple Silicon', 'Hardware Rumors', 'iOS / macOS'],
+    topics: ['Roadmaps', 'Apple Silicon', 'Hardware Leaks', 'iOS / macOS'],
     url: 'https://www.bloomberg.com/account/newsletters/power-on',
     color: 'from-sky-500 to-indigo-600',
   },
@@ -283,22 +321,99 @@ export const BOOK_SHELF: BookTopic[] = [
     note: 'Deep dives into event-driven design, database locking, and fault tolerance that directly power PayFlow, LogLens & TaskPulse.',
   },
   {
-    id: 'brain-growth',
-    title: 'Cognitive Performance & Habits',
-    subtitle: 'Deliberate practice, focus & mental models',
+    id: 'cosmos-mind',
+    title: 'Astronomy, Aviation & Mind',
+    subtitle: 'Cosmos, Air Force engineering & cognitive growth',
     spineColor: 'bg-emerald-500',
     textColor: 'text-zinc-950',
-    note: 'Complemented by structured brain-training & focus science — building lasting learning curves and mentoring 20+ teammates.',
+    note: 'Fascinated by space, aviation mechanics, meditation (*Waking Up*), botany/bonsai, and training the brain for rapid learning.',
   },
   {
-    id: 'tech-stories',
-    title: 'Builders, Product Craft & Design',
-    subtitle: 'How iconic hardware & software teams ship',
+    id: 'why-book',
+    title: '1000+ Why (Authoring)',
+    subtitle: 'Visual science encyclopaedia for ages 8–12',
     spineColor: 'bg-rose-500',
     textColor: 'text-white',
-    note: 'Stories of relentless iteration and creative grit — fueled by Casey Neistat’s ethos: “DO WHAT YOU CAN’T”.',
+    note: 'Personally crafting a 200+ page illustrated curiosity book answering 1,000+ "Why?" questions across science, nature & space.',
   },
 ];
+
+export const CREATOR_VENTURES: CreatorVenture[] = [
+  {
+    id: 'trrendzz',
+    name: 'Trrendzz (YouTube)',
+    badge: '~2.5K Subscribers',
+    summary:
+      'Creator channel sharing snappy gaming, GTA VI, tech & trending short-form entertainment clips.',
+    accent: 'border-rose-500/35 bg-rose-500/8',
+  },
+  {
+    id: 'ghumzo',
+    name: 'Ghumzo Travel',
+    badge: 'Travel Venture',
+    summary:
+      'Curated group travel concept organizing Goa & Manali getaways with hotels, transit & activities.',
+    accent: 'border-amber-500/35 bg-amber-500/8',
+  },
+  {
+    id: 'silent-progress',
+    name: 'silent_progress_ps',
+    badge: '9:16 Reels Lab',
+    summary:
+      'Dark, minimal motivational & science-fact vertical Shorts powered by my ReelForge automation engine.',
+    accent: 'border-violet-500/35 bg-violet-500/8',
+  },
+  {
+    id: 'encyclopedia',
+    name: '1000+ Why Encyclopaedia',
+    badge: 'Book Project · Ages 8–12',
+    summary:
+      '200+ page visual curiosity book mixing illustrations, diagrams & science facts to spark young minds.',
+    accent: 'border-emerald-500/35 bg-emerald-500/8',
+  },
+];
+
+export const CURIOSITY_WHYS: CuriosityWhy[] = [
+  {
+    topic: 'Astronomy',
+    question: 'Why do stars appear to twinkle in the night sky?',
+    answer:
+      'Starlight bends rapidly as it passes through shifting pockets of warm and cool air in Earth’s atmosphere — planets shine steadier because they appear slightly wider than pinpoint stars.',
+  },
+  {
+    topic: 'Aviation',
+    question: 'Why do commercial jets cruise around 35,000 feet?',
+    answer:
+      'Thinner air at high altitude drastically lowers aerodynamic drag for better fuel burn while keeping aircraft comfortably above most turbulent weather.',
+  },
+  {
+    topic: 'Distributed Tech',
+    question: 'Why do payment APIs require idempotency keys?',
+    answer:
+      'Because mobile networks drop and clients retry! An idempotency key guarantees two identical network retries never charge a customer twice.',
+  },
+  {
+    topic: 'Botany',
+    question: 'Why do coastal walks and indoor plants lower stress?',
+    answer:
+      'Steady natural rhythm, greenery, and rhythmic breathing reduce cortisol and restore directed attention — the same philosophy behind FeelGood Productivity.',
+  },
+];
+
+export const FITNESS_HABIT = {
+  streakLabel: '6 Days / Week · ~90 min Sessions',
+  goal: 'Stamina, endurance, cardio (treadmill, cycling, cross-trainer), calisthenics & Sunday recovery.',
+  coastalRoutine: 'Alibag morning beach walks, pull-ups, dips, yoga & zero alcohol.',
+  days: [
+    { day: 'Mon', active: true },
+    { day: 'Tue', active: true },
+    { day: 'Wed', active: true },
+    { day: 'Thu', active: true },
+    { day: 'Fri', active: true },
+    { day: 'Sat', active: true },
+    { day: 'Sun', active: false },
+  ],
+} as const;
 
 export const PROJECTS: ProjectItem[] = [
   {
@@ -319,7 +434,7 @@ export const PROJECTS: ProjectItem[] = [
       'Jenkins / OpenShift',
     ],
     highlights: [
-      'Authored 59% of commits & 628-keyword reusable three-tier framework across 10 business domains',
+      'Authored 59% of commits across 723 files & 628-keyword reusable three-tier framework across 10 domains',
       'AI authoring layer turns Jira tickets into dry-run-validated tests using 6 prompt templates & 19-doc KB',
       'Secret-redaction listener guarantees zero JWT, bearer token, or WS-Security leakage in CI logs (41 self-tests)',
       'Daily 6-way parallel Jenkins pipelines on OpenShift with SonarQube & Veracode gates',
@@ -503,24 +618,24 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'reelforge',
-    name: 'ReelForge',
-    tagline: 'Autonomous Vertical Reel Engine & Multi-Platform Publisher',
+    name: 'ReelForge & YouTube Clipper',
+    tagline: 'Autonomous 9:16 Video Engine + AI Shorts Clipper Studio',
     summary:
-      'Local flagship automation engine generating 100% original 9:16 vertical videos with procedural visual styles, kinetic typography, synthesized ambient audio, and auto-publishing.',
+      'Dual-engine Python automation suite powering silent_progress_ps & Trrendzz workflows: procedural 9:16 video synthesis, kinetic typography, ambient audio & smart YouTube clipping.',
     category: 'ai',
     badge: 'Lab Build · Python',
     stack: ['Python', 'Procedural Video', 'Kinetic Typography', 'Audio Synth', 'YouTube & IG APIs'],
     highlights: [
-      'Automated continuous daemon with strict retention & platform policy guardrails',
-      'Generates procedural backgrounds, kinetic text animations & synthesized ambient sound pads',
-      'Publishes directly to YouTube Shorts and Instagram Reels',
+      'Generates 100% original 9:16 vertical videos with retention guardrails & synthesized ambient sound',
+      'Companion YouTube Clipper studio isolates high-engagement moments into Shorts-ready clips',
+      'Automates multi-platform publishing to YouTube Shorts and Instagram Reels',
     ],
     architectureFlow: [
-      'Script & Guardrails',
-      'Procedural Visual Synth',
+      'Script / Source Video',
+      'AI Clip & Visual Synth',
       'Kinetic Typography',
       'Audio Pad Mix',
-      'Auto Publisher',
+      'Shorts & Reels Publish',
     ],
     visibilityNote: 'Active local lab project — featured by request',
   },
@@ -568,12 +683,12 @@ export const PROJECTS: ProjectItem[] = [
 export const EXPERIENCE: ExperienceItem[] = [
   {
     id: 'amdocs-ai',
-    role: 'AI Software Engineer (Founding Engineer — TAP)',
-    company: 'Amdocs · Pune',
+    role: 'AI Software Engineer (Founding Engineer — TAP & DevPack)',
+    company: 'Amdocs · Pune (Agentic Era Transformation)',
     period: '2024 – Present',
     summary:
-      'Architected & own TAP from an empty repository for AT&T’s order-provisioning stack, fusing distributed microservices testing with LLM-assisted authoring and secret redaction.',
-    metrics: ['~120K LOC', '815+ Tests', '32 Kafka mTLS Topics', '0 Secret Leaks'],
+      'Moved officially into AI Software Engineering; architected & own TAP from an empty repository for AT&T’s order-provisioning stack and contributed to DevPack AI-enabled workflows.',
+    metrics: ['~120K LOC', '815+ Tests', '32 Kafka mTLS Topics', 'Cursor AI Certified'],
   },
   {
     id: 'amdocs-swe',
@@ -610,6 +725,13 @@ export const EDUCATION = [
   },
 ];
 
+export const CERTIFICATIONS = [
+  'Cursor AI Learning & Certification (Dec 2025)',
+  'Kubernetes for Java Developers',
+  'Java: Lambdas and Streams',
+  'How to Train Your Brain for Maximum Growth',
+];
+
 export const RECOGNITION = [
   {
     source: 'Client Leadership (Azercell ADL)',
@@ -643,7 +765,7 @@ export const SKILL_GROUPS = [
   },
   {
     group: 'AI, Frontend & Native',
-    items: ['LLM Agents & MCP', 'Prompt Engineering', 'Python', 'React 18/19 & TypeScript', 'Tailwind CSS', 'Swift 6 / SwiftUI'],
+    items: ['Cursor AI & MCP', 'LLM Agents & Prompts', 'Python', 'React 18/19 & TypeScript', 'Tailwind CSS', 'Swift 6 / SwiftUI'],
   },
 ];
 
@@ -651,7 +773,7 @@ export const PLAYFUL_STICKERS = [
   { id: 'motto', emoji: '🎬', label: "DO WHAT YOU CAN'T", bg: 'bg-zinc-900 text-white' },
   { id: 'java', emoji: '☕', label: 'Java 21 & Spring', bg: 'bg-amber-200 text-zinc-950' },
   { id: 'kafka', emoji: '⚡', label: '32 Kafka Topics', bg: 'bg-sky-200 text-zinc-950' },
-  { id: 'books', emoji: '📚', label: 'Bookworm', bg: 'bg-emerald-200 text-zinc-950' },
+  { id: 'gym', emoji: '🏋️', label: '6-Day Gym Streak', bg: 'bg-rose-200 text-zinc-950' },
+  { id: 'books', emoji: '📚', label: '1000+ Why Author', bg: 'bg-emerald-200 text-zinc-950' },
   { id: 'pods', emoji: '🎧', label: 'Waveform & Vergecast', bg: 'bg-violet-200 text-zinc-950' },
-  { id: 'gadgets', emoji: '📱', label: 'Gadget Radar', bg: 'bg-rose-200 text-zinc-950' },
 ] as const;

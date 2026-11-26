@@ -7,14 +7,16 @@ describe('App interactive experience & content', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline test')));
   });
 
-  it('renders Shubham identity, motto, and omits private home street address', () => {
+  it('renders Shubham identity, motto, and protects private personal details', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: /Shubham Raghawant/i })).toBeInTheDocument();
     expect(screen.getAllByText(/DO WHAT YOU CAN'T/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Pune, India/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Pune ↔ Alibag, India/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Trrendzz/i).length).toBeGreaterThan(0);
 
-    // Ensure no personal street address or house number leaks into the public DOM.
+    // Ensure private street address and private financial details never appear in the public DOM.
     expect(document.body.textContent).not.toMatch(/House No\.|Lane\s*\d|Pune-61/i);
+    expect(document.body.textContent).not.toMatch(/\bsalary\b|\bloan\b|\bEMI\b/i);
   });
 
   it('renders all social channels and clickable phone/WhatsApp/email links', () => {
@@ -51,11 +53,15 @@ describe('App interactive experience & content', () => {
   it('supports interactive terminal commands, bubble wrap, and project modal', async () => {
     render(<App />);
 
-    // Run terminal command
+    // Run terminal commands
     const input = screen.getByLabelText(/Interactive terminal input/i);
     fireEvent.change(input, { target: { value: 'podcasts' } });
     fireEvent.submit(input.closest('form')!);
     expect(screen.getAllByText(/Waveform: The MKBHD Podcast/i).length).toBeGreaterThan(0);
+
+    fireEvent.change(input, { target: { value: 'gear' } });
+    fireEvent.submit(input.closest('form')!);
+    expect(screen.getAllByText(/MacBook Air M5/i).length).toBeGreaterThan(0);
 
     // Pop bubbles to advance bloom
     const bubble1 = screen.getByRole('button', { name: /Bubble 1 unpopped/i });

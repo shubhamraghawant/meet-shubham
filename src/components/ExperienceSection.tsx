@@ -1,5 +1,5 @@
-import { Award, Briefcase, GraduationCap, Wrench } from 'lucide-react';
-import { EDUCATION, EXPERIENCE, RECOGNITION, SKILL_GROUPS } from '../data/profile';
+import { Award, BadgeCheck, Briefcase, GraduationCap, Wrench } from 'lucide-react';
+import { CERTIFICATIONS, EDUCATION, EXPERIENCE, RECOGNITION, SKILL_GROUPS } from '../data/profile';
 import { BentoCard } from './BentoCard';
 
 export function ExperienceSection() {
@@ -86,6 +86,23 @@ export function ExperienceSection() {
                   <div className="font-mono text-[11px] font-bold">{rec.source}</div>
                   <p className="mt-1 text-xs leading-relaxed text-muted-theme">{rec.quote}</p>
                 </div>
+              ))}
+            </div>
+          </BentoCard>
+
+          <BentoCard className="space-y-2.5" delay={0.09}>
+            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase text-violet-500">
+              <BadgeCheck className="h-4 w-4" />
+              Certifications
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {CERTIFICATIONS.map((cert) => (
+                <span
+                  key={cert}
+                  className="rounded-xl border border-theme bg-muted-theme/70 px-2.5 py-1 font-mono text-[11px] font-medium"
+                >
+                  {cert}
+                </span>
               ))}
             </div>
           </BentoCard>
