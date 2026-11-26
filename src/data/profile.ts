@@ -448,25 +448,6 @@ export const PROJECTS: ProjectItem[] = [
     featured: true,
   },
   {
-    id: 'rentflow',
-    name: 'RentFlow',
-    tagline: 'Offline-First Billing PWA + WhatsApp Dispatch',
-    summary:
-      'Zero-backend mobile PWA tracking electricity meter deltas, computing rent invoices, and launching 1-tap WhatsApp & SMS bills.',
-    category: 'fullstack',
-    badge: 'Live Offline PWA',
-    stack: ['JavaScript', 'Service Worker PWA', 'LocalStorage', 'WhatsApp API'],
-    highlights: [
-      'Installable offline PWA via Service Worker',
-      'Computes meter reading deltas & room rent locally',
-      '1-click pre-filled WhatsApp & SMS invoice dispatch',
-    ],
-    architectureFlow: ['Meter Input', 'Local Calc', 'Offline Cache', 'WhatsApp/SMS'],
-    githubUrl: 'https://github.com/shubhamraghawant/rentflow',
-    liveUrl: 'https://shubhamraghawant.github.io/rentflow/',
-    featured: true,
-  },
-  {
     id: 'loglens',
     name: 'LogLens',
     tagline: 'Distributed Log Aggregation & Alerting',

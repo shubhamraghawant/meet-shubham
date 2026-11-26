@@ -48,8 +48,9 @@ export interface GitHubSnapshot {
   fetchedAt: string;
 }
 
-const CACHE_KEY = 'meet_shubham_github_snapshot_v1';
+const CACHE_KEY = 'meet_shubham_github_snapshot_v2';
 const CACHE_TTL_MS = 10 * 60 * 1000;
+const HIDDEN_GITHUB_REPOS = new Set(['rentflow']);
 
 export const FALLBACK_GITHUB_SNAPSHOT: GitHubSnapshot = {
   login: PROFILE.githubUsername,
@@ -60,7 +61,7 @@ export const FALLBACK_GITHUB_SNAPSHOT: GitHubSnapshot = {
   totalStars: 0,
   topLanguages: [
     { name: 'Java', count: 4 },
-    { name: 'JavaScript', count: 2 },
+    { name: 'JavaScript', count: 1 },
     { name: 'TypeScript', count: 1 },
     { name: 'HTML', count: 1 },
   ],
@@ -95,17 +96,6 @@ export const FALLBACK_GITHUB_SNAPSHOT: GitHubSnapshot = {
       url: 'https://github.com/shubhamraghawant/feelgood-productivity',
       homepage: 'https://shubhamraghawant.github.io/feelgood-productivity/',
       updatedAt: '2026-11-17T11:39:55Z',
-    },
-    {
-      name: 'rentflow',
-      description:
-        'Minimal modern Rent & Electricity Bill notification platform for landlords & tenants with WhatsApp and SMS dispatch',
-      language: 'JavaScript',
-      stars: 0,
-      forks: 0,
-      url: 'https://github.com/shubhamraghawant/rentflow',
-      homepage: 'https://shubhamraghawant.github.io/rentflow/',
-      updatedAt: '2026-11-10T13:09:23Z',
     },
     {
       name: 'taskpulse',
@@ -222,7 +212,7 @@ export async function fetchGitHubSnapshot(signal?: AbortSignal): Promise<GitHubS
       sanitizeExternalUrl(userParsed.data.html_url) ?? FALLBACK_GITHUB_SNAPSHOT.profileUrl;
 
     const repos: GitHubRepoSummary[] = reposParsed.data
-      .filter((r) => !r.fork)
+      .filter((r) => !r.fork && !HIDDEN_GITHUB_REPOS.has(r.name.toLowerCase()))
       .map((r) => ({
         name: safeText(r.name, 80),
         description: safeText(r.description, 220) || 'Engineering repository on GitHub',

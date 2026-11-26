@@ -41,8 +41,14 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
 
   const mergedProjects = useMemo(() => {
     const knownNames = new Set(PROJECTS.map((p) => p.id.toLowerCase()));
+    const hiddenNames = new Set(['rentflow']);
     const dynamicExtras: ProjectItem[] = github.repos
-      .filter((r) => !knownNames.has(r.name.toLowerCase()) && r.name.toLowerCase() !== github.login.toLowerCase())
+      .filter(
+        (r) =>
+          !knownNames.has(r.name.toLowerCase()) &&
+          !hiddenNames.has(r.name.toLowerCase()) &&
+          r.name.toLowerCase() !== github.login.toLowerCase(),
+      )
       .map((r) => ({
         id: r.name.toLowerCase(),
         name: r.name,

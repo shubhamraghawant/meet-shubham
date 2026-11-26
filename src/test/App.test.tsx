@@ -22,9 +22,10 @@ describe('App interactive experience & content', () => {
       expect(img.getAttribute('src')).not.toMatch(/avatars\.githubusercontent\.com/);
     }
 
-    // Ensure private street address and financial details never appear in the public DOM.
+    // Ensure private street address, financial details, and removed projects never appear.
     expect(document.body.textContent).not.toMatch(/House No\.|Lane\s*\d|Pune-61/i);
     expect(document.body.textContent).not.toMatch(/\bsalary\b|\bloan\b|\bEMI\b/i);
+    expect(document.body.textContent).not.toMatch(/RentFlow/i);
   });
 
   it('renders all social channels and clickable phone/WhatsApp/email links', () => {

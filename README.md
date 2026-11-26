@@ -11,7 +11,7 @@ Interactive **Bento + Playful Toybox** personal website for **Shubham Raghawant*
   - Focus Sprint Timer (`1m`, `5m`, `25m`) + `4-4-4-4` Box Breathing guide
   - Mechanical-to-AI career story dial
 - **Off-Clock Hobbies, Fitness & Ventures:** Daily Desk Gear & Tech Product Radar (MacBook Air M5, iPhone 16 Pro Max, Mobile OS, AI Models), Podcast Deck (*Waveform*, *The Vergecast*, *Mark Gurman / Power On*), Interactive Bookworm Shelf, 6-Day Gym Stamina Tracker, and Creator & Publishing Ventures (*Trrendzz*, *Ghumzo*, *silent_progress_ps*, *1000+ Why* interactive cards).
-- **Live GitHub Integration:** Fetches `github.com/shubhamraghawant` repositories dynamically with Zod validation and offline/rate-limit fallback, plus interactive architecture modals for 11 flagship projects (`TAP`, `PayFlow`, `TaskPulse`, `LogLens`, `SmartHire`, `FeelGood Productivity`, `RentFlow`, `Vidyasphere`, `ReelForge`, `Tech Richie`, `Folio v1`).
+- **Live GitHub Integration:** Fetches `github.com/shubhamraghawant` repositories dynamically with Zod validation and offline/rate-limit fallback, plus interactive architecture modals for 10 flagship projects (`TAP`, `PayFlow`, `TaskPulse`, `LogLens`, `SmartHire`, `FeelGood Productivity`, `Vidyasphere`, `ReelForge & YouTube Clipper`, `Tech Richie`, `Folio v1`).
 - **Direct Connect:** Instagram, X, Threads, Bluesky, LinkedIn, GitHub, Email, and clickable Phone (`Call`, `WhatsApp`, `Copy`) + static Ping Composer.
 
 ## Tech Stack
