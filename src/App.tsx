@@ -71,7 +71,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen pb-14">
+      <div className="min-h-screen pb-24 lg:pb-14">
         <Navbar
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
@@ -80,12 +80,8 @@ export function App() {
           onOpenCommand={() => setCommandOpen(true)}
         />
 
-        <main className="mx-auto mt-5 flex max-w-6xl flex-col gap-12 px-3 sm:px-6">
-          <HeroSection
-            avatarUrl={github.avatarUrl}
-            soundEnabled={soundEnabled}
-            onNotify={notify}
-          />
+        <main className="mx-auto mt-4 flex max-w-6xl flex-col gap-9 px-3 sm:mt-5 sm:gap-11 sm:px-6">
+          <HeroSection soundEnabled={soundEnabled} onNotify={notify} />
           <ToyboxSection soundEnabled={soundEnabled} onNotify={notify} />
           <HobbiesSection soundEnabled={soundEnabled} />
           <ProjectsSection github={github} soundEnabled={soundEnabled} />
@@ -93,13 +89,13 @@ export function App() {
           <ConnectSection soundEnabled={soundEnabled} onNotify={notify} />
         </main>
 
-        <footer className="mx-auto mt-14 max-w-6xl px-3 sm:px-6">
-          <div className="bento-surface flex flex-col items-center justify-between gap-2 rounded-2xl px-5 py-4 text-xs text-muted-theme sm:flex-row">
+        <footer className="mx-auto mt-10 max-w-6xl px-3 sm:mt-12 sm:px-6">
+          <div className="bento-surface flex flex-col items-center justify-between gap-2 rounded-2xl px-5 py-4 text-center text-xs text-muted-theme sm:flex-row sm:text-left">
             <div>
-              © {new Date().getFullYear()} {PROFILE.name} · Built in {PROFILE.location}
+              © {new Date().getFullYear()} {PROFILE.name} · {PROFILE.location}
             </div>
             <div className="font-mono">
-              “{PROFILE.motto}” · Press <kbd className="rounded bg-muted-theme px-1.5 py-0.5">⌘K</kbd> anywhere
+              “{PROFILE.motto}” · Press <kbd className="rounded bg-muted-theme px-1.5 py-0.5">⌘K</kbd>
             </div>
           </div>
         </footer>

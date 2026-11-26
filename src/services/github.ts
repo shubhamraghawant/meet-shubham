@@ -217,8 +217,7 @@ export async function fetchGitHubSnapshot(signal?: AbortSignal): Promise<GitHubS
       return FALLBACK_GITHUB_SNAPSHOT;
     }
 
-    const safeAvatar =
-      sanitizeExternalUrl(userParsed.data.avatar_url) ?? FALLBACK_GITHUB_SNAPSHOT.avatarUrl;
+    const safeAvatar = FALLBACK_GITHUB_SNAPSHOT.avatarUrl;
     const safeProfileUrl =
       sanitizeExternalUrl(userParsed.data.html_url) ?? FALLBACK_GITHUB_SNAPSHOT.profileUrl;
 

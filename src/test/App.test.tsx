@@ -7,14 +7,22 @@ describe('App interactive experience & content', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline test')));
   });
 
-  it('renders Shubham identity, motto, and protects private personal details', () => {
+  it('renders Shubham identity, outdoor photo without blazer avatar, and omits private details', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: /Shubham Raghawant/i })).toBeInTheDocument();
     expect(screen.getAllByText(/DO WHAT YOU CAN'T/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Pune ↔ Alibag, India/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Trrendzz/i).length).toBeGreaterThan(0);
 
-    // Ensure private street address and private financial details never appear in the public DOM.
+    const trailPhoto = screen.getByAltText(/Shubham Raghawant outdoors on a mountain trail/i);
+    expect(trailPhoto).toHaveAttribute('src', expect.stringContaining('shubham-trek.jpg'));
+
+    // Ensure old GitHub blazer avatar URL is never used anywhere.
+    const images = screen.getAllByRole('img');
+    for (const img of images) {
+      expect(img.getAttribute('src')).not.toMatch(/avatars\.githubusercontent\.com/);
+    }
+
+    // Ensure private street address and financial details never appear in the public DOM.
     expect(document.body.textContent).not.toMatch(/House No\.|Lane\s*\d|Pune-61/i);
     expect(document.body.textContent).not.toMatch(/\bsalary\b|\bloan\b|\bEMI\b/i);
   });
@@ -50,10 +58,11 @@ describe('App interactive experience & content', () => {
     );
   });
 
-  it('supports interactive terminal commands, bubble wrap, and project modal', async () => {
+  it('supports tabbed toys, terminal commands, bubble wrap, and project modal', async () => {
     render(<App />);
 
-    // Run terminal commands
+    // Switch to Terminal tab and run commands
+    fireEvent.click(screen.getByRole('tab', { name: /Terminal/i }));
     const input = screen.getByLabelText(/Interactive terminal input/i);
     fireEvent.change(input, { target: { value: 'podcasts' } });
     fireEvent.submit(input.closest('form')!);
@@ -63,7 +72,8 @@ describe('App interactive experience & content', () => {
     fireEvent.submit(input.closest('form')!);
     expect(screen.getAllByText(/MacBook Air M5/i).length).toBeGreaterThan(0);
 
-    // Pop bubbles to advance bloom
+    // Switch to Bubble Wrap tab and pop a bubble
+    fireEvent.click(screen.getByRole('tab', { name: /Bubble Wrap/i }));
     const bubble1 = screen.getByRole('button', { name: /Bubble 1 unpopped/i });
     fireEvent.click(bubble1);
     expect(screen.getByRole('button', { name: /Bubble 1 popped/i })).toBeInTheDocument();

@@ -12,7 +12,6 @@ export interface SocialChannel {
   handle: string;
   href: string;
   accent: string;
-  description: string;
   whatsappHref?: string;
 }
 
@@ -85,32 +84,34 @@ export interface ExperienceItem {
   metrics: string[];
 }
 
+const BASE_URL = import.meta.env.BASE_URL || '/';
+
 export const PROFILE = {
   name: 'Shubham Raghawant',
   firstName: 'Shubham',
   monogram: 'SR',
   greetingMarathi: 'नमस्कार!',
   title: 'AI Software Engineer & Distributed Backend Architect',
-  subtitle:
-    'Java 21 · Spring Boot · Apache Kafka · AWS · Kubernetes · Cursor AI & Agentic Tooling',
+  subtitle: 'Java 21 · Spring Boot · Kafka · AWS · Kubernetes · Cursor AI',
   location: 'Pune ↔ Alibag, India',
   timezone: 'Asia/Kolkata',
   motto: "DO WHAT YOU CAN'T",
   mottoAuthor: 'Casey Neistat',
-  availability: 'Open to Remote (Global) & Pune Hybrid · SSE / AI',
+  availability: 'Remote (Global) & Pune Hybrid · SSE / AI',
   githubUsername: 'shubhamraghawant',
-  avatarUrl: 'https://avatars.githubusercontent.com/u/93189157?v=4',
+  avatarUrl: `${BASE_URL}images/shubham-avatar.jpg`,
+  heroPhotoUrl: `${BASE_URL}images/shubham-trek.jpg`,
   email: 'shubhamraghawant@gmail.com',
   phoneDisplay: '+91 91463 90766',
   phoneE164: '+919146390766',
   whatsappUrl: 'https://wa.me/919146390766',
-  bio: 'Java & Spring Boot backend engineer by craft, Cursor-certified AI builder by obsession. Off the clock between Pune and coastal Alibag, I lift 6 days a week, binge tech podcasts, devour books, dissect new hardware & AI launches, and ship playful side ventures.',
+  bio: 'Java & Spring Boot engineer building AI-assisted tools and high-throughput systems. Off the clock: 6-day gym sessions, tech gadgets, podcasts, books, and trails.',
   builderNotes: [
-    'Mechanical Engineering grad (PCCOE) who pivoted via CDAC into Tier-1 distributed backend engineering.',
-    'Founded TAP from an empty repo: ~120K lines, 815+ automated tests, 32 mTLS Kafka topics & AI test authoring.',
-    'Cursor AI certified (Dec 2025) and active contributor to Amdocs’ DevPack AI-enabled engineering initiative.',
-    'Resolved 80+ production incidents (P1/P2) at 90% SLA & mentored 20+ engineers with a 922-line onboarding runbook.',
-    'Runs Trrendzz (~2.5K YouTube subscribers), builds Ghumzo travel experiences & authors “1000+ Why” for curious kids.',
+    'Mechanical Engineering grad (PCCOE) who pivoted via CDAC into Tier-1 distributed systems.',
+    'Founded TAP from an empty repo: ~120K lines, 815+ tests, 32 mTLS Kafka topics & AI authoring.',
+    'Cursor AI certified (Dec 2025) & contributor to Amdocs’ DevPack AI engineering initiative.',
+    'Resolved 80+ production incidents at 90% SLA & mentored 20+ engineers (~90% faster onboarding).',
+    'Runs Trrendzz (~2.5K YouTube subs), builds Ghumzo travel & writes “1000+ Why” for kids.',
   ],
 } as const;
 
@@ -121,7 +122,6 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
     handle: '@shubhamraghawant',
     href: 'https://github.com/shubhamraghawant',
     accent: 'from-zinc-800 to-zinc-950 text-white',
-    description: 'Open-source systems, Spring Boot microservices & apps',
   },
   {
     id: 'linkedin',
@@ -129,7 +129,6 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
     handle: 'in/shubham-raghawant',
     href: 'https://www.linkedin.com/in/shubham-raghawant',
     accent: 'from-sky-600 to-blue-700 text-white',
-    description: 'Career highlights, AI insights & engineering leadership',
   },
   {
     id: 'x',
@@ -137,7 +136,6 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
     handle: '@SRaghawant',
     href: 'https://x.com/SRaghawant',
     accent: 'from-neutral-900 to-black text-white',
-    description: 'Tech news reactions, AI launches & quick thoughts',
   },
   {
     id: 'instagram',
@@ -145,7 +143,6 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
     handle: '@raghawant_shubham_rs',
     href: 'https://www.instagram.com/raghawant_shubham_rs/',
     accent: 'from-pink-500 via-rose-500 to-amber-500 text-white',
-    description: 'Pune–Alibag life, gym stamina & visual moments',
   },
   {
     id: 'threads',
@@ -153,7 +150,6 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
     handle: '@raghawant_shubham_rs',
     href: 'https://www.threads.com/@raghawant_shubham_rs',
     accent: 'from-zinc-900 to-neutral-800 text-white',
-    description: 'Casual conversations on gadgets, apps & books',
   },
   {
     id: 'bluesky',
@@ -161,7 +157,6 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
     handle: '@sraghawant.bsky.social',
     href: 'https://bsky.app/profile/sraghawant.bsky.social',
     accent: 'from-sky-400 to-blue-600 text-white',
-    description: 'Open social feed on tech, dev tooling & ideas',
   },
   {
     id: 'email',
@@ -169,7 +164,6 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
     handle: 'shubhamraghawant@gmail.com',
     href: 'mailto:shubhamraghawant@gmail.com',
     accent: 'from-orange-500 to-rose-500 text-white',
-    description: 'Direct inbox for remote / Pune hybrid roles & collabs',
   },
   {
     id: 'phone',
@@ -178,7 +172,6 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
     href: 'tel:+919146390766',
     whatsappHref: 'https://wa.me/919146390766',
     accent: 'from-emerald-500 to-teal-600 text-white',
-    description: 'Tap to Call, message on WhatsApp, or copy number',
   },
 ];
 
@@ -186,89 +179,41 @@ export const TECH_RADAR: TechRadarGroup[] = [
   {
     id: 'desk',
     label: 'Daily Gear',
-    subtitle: 'My minimal Apple-powered engineering desk & everyday carry',
+    subtitle: 'Minimal Apple workstation & everyday carry',
     items: [
-      {
-        title: 'MacBook Air M5 + Dual Displays',
-        detail: 'Clamshell workstation on a clean all-white dual-motor desk setup.',
-        tag: 'macOS',
-      },
-      {
-        title: 'iPhone 16 Pro Max',
-        detail: 'Daily driver for photography, mobile AI testing, podcasts & on-the-go commits.',
-        tag: 'iOS',
-      },
-      {
-        title: 'Tactile Mechanical Keyboard',
-        detail: 'Understated non-gaming aesthetic with crisp, clacky tactile switches.',
-        tag: 'Desk Gear',
-      },
+      { title: 'MacBook Air M5 + Dual Displays', detail: 'All-white dual-motor desk clamshell setup.', tag: 'macOS' },
+      { title: 'iPhone 16 Pro Max', detail: 'Daily camera, podcasts, AI testing & commits.', tag: 'iOS' },
+      { title: 'Tactile Mechanical Keyboard', detail: 'Understated clacky board, zero gaming RGB.', tag: 'Desk' },
     ],
   },
   {
     id: 'hardware',
-    label: 'Hardware & Gadgets',
-    subtitle: 'Always tracking silicon leaps, battery endurance & camera tech',
+    label: 'Hardware',
+    subtitle: 'Tracking silicon leaps, phones & wearables',
     items: [
-      {
-        title: 'Flagship & Compact Smartphones',
-        detail: 'Comparing camera pipelines, thermal sustain & compact powerhouses.',
-        tag: 'Phones',
-      },
-      {
-        title: 'Smart Rings & Fitness Trackers',
-        detail: 'Exploring Apple Watch, WHOOP & sleep/stamina telemetry ecosystems.',
-        tag: 'Wearables',
-      },
-      {
-        title: 'Laptops & Custom Silicon',
-        detail: 'Performance-per-watt benchmarks, unified memory & crisp displays.',
-        tag: 'Silicon',
-      },
+      { title: 'Flagship & Compact Phones', detail: 'Camera pipelines, thermal sustain & efficiency.', tag: 'Phones' },
+      { title: 'Smart Rings & Watches', detail: 'Apple Watch, WHOOP & stamina telemetry.', tag: 'Wearables' },
+      { title: 'Apple Silicon & Laptops', detail: 'Performance-per-watt & unified memory.', tag: 'Silicon' },
     ],
   },
   {
     id: 'software',
-    label: 'OS & Productivity',
-    subtitle: 'Comparing Android & iOS UX polish and zero-friction focus apps',
+    label: 'OS & Apps',
+    subtitle: 'Android/iOS design & focused workflows',
     items: [
-      {
-        title: 'Android & iOS Releases',
-        detail: 'System animations, Apple Intelligence / Gemini UX & cross-device continuity.',
-        tag: 'Mobile OS',
-      },
-      {
-        title: 'macOS & Native Craft',
-        detail: 'Exploring SwiftUI + AppKit fluidity — inspired building Tech Richie natively.',
-        tag: 'Desktop',
-      },
-      {
-        title: 'Intentional Productivity Apps',
-        detail: 'Comparing Apple Reminders, Things, TickTick & custom Pomodoro flows.',
-        tag: 'Workflows',
-      },
+      { title: 'Android & iOS Releases', detail: 'Fluid motion, on-device AI & ecosystem UX.', tag: 'Mobile' },
+      { title: 'macOS Native Craft', detail: 'SwiftUI + AppKit fluidity (inspired Tech Richie).', tag: 'Desktop' },
+      { title: 'Focus & Task Tools', detail: 'Apple Reminders, Things, TickTick & timers.', tag: 'Apps' },
     ],
   },
   {
     id: 'ai',
-    label: 'AI Frontier Models',
-    subtitle: 'Cursor-certified engineer testing major model launches & MCP tooling',
+    label: 'AI Models',
+    subtitle: 'Cursor-certified testing of new AI launches',
     items: [
-      {
-        title: 'Cursor AI & Agentic Coding',
-        detail: 'Certified Dec 2025; turning complex multi-service tickets into shipped PRs fast.',
-        tag: 'AI Dev',
-      },
-      {
-        title: 'MCP & Knowledge-Backed Agents',
-        detail: 'Designing prompt templates, skills & deterministic test harnesses (TAP).',
-        tag: 'Agents',
-      },
-      {
-        title: 'On-Device & Zero-Server AI',
-        detail: 'Building local-first browser & video synthesis tools without heavy cloud bills.',
-        tag: 'Edge AI',
-      },
+      { title: 'Cursor AI & Coding Agents', detail: 'Multi-file refactoring & rapid shipping.', tag: 'Certified' },
+      { title: 'MCP & Test Agents', detail: 'Knowledge-backed deterministic validation (TAP).', tag: 'Agents' },
+      { title: 'Zero-Server Edge AI', detail: 'Local browser & video automation tools.', tag: 'Local AI' },
     ],
   },
 ];
@@ -278,8 +223,8 @@ export const PODCASTS: PodcastItem[] = [
     id: 'waveform',
     name: 'Waveform: The MKBHD Podcast',
     hosts: 'Marques Brownlee, Andrew & David',
-    vibe: 'Deep hardware teardowns, smartphone camera debates & tech industry shifts',
-    topics: ['Smartphones', 'Laptops', 'Silicon', 'EVs'],
+    vibe: 'Hardware teardowns, camera shootouts & tech culture',
+    topics: ['Phones', 'Laptops', 'Silicon'],
     url: 'https://www.youtube.com/@Waveform',
     color: 'from-rose-500 to-orange-500',
   },
@@ -287,8 +232,8 @@ export const PODCASTS: PodcastItem[] = [
     id: 'vergecast',
     name: 'The Vergecast',
     hosts: 'Nilay Patel, David Pierce & Alex Cranz',
-    vibe: 'Sharp software critiques, platform wars, OS updates & gadget culture',
-    topics: ['Android & iOS', 'AI Policy', 'Gadgets', 'Web'],
+    vibe: 'OS platform debates, gadgets & consumer software critiques',
+    topics: ['Android & iOS', 'AI Policy', 'Gadgets'],
     url: 'https://www.theverge.com/the-vergecast',
     color: 'from-violet-600 to-fuchsia-500',
   },
@@ -296,8 +241,8 @@ export const PODCASTS: PodcastItem[] = [
     id: 'gurman',
     name: 'Mark Gurman / Power On',
     hosts: 'Mark Gurman (Bloomberg Tech)',
-    vibe: 'Silicon roadmaps, upcoming Apple hardware cycles & next-gen OS intelligence',
-    topics: ['Roadmaps', 'Apple Silicon', 'Hardware Leaks', 'iOS / macOS'],
+    vibe: 'Silicon roadmaps, upcoming devices & next-gen intelligence',
+    topics: ['Roadmaps', 'Apple Silicon', 'Hardware'],
     url: 'https://www.bloomberg.com/account/newsletters/power-on',
     color: 'from-sky-500 to-indigo-600',
   },
@@ -307,111 +252,106 @@ export const BOOK_SHELF: BookTopic[] = [
   {
     id: 'feel-good',
     title: 'Feel-Good Productivity',
-    subtitle: 'Joyful, sustainable systems over hustle burnout',
+    subtitle: 'Joyful systems over burnout',
     spineColor: 'bg-amber-400',
     textColor: 'text-zinc-950',
-    note: 'Inspired my open-source FeelGood Productivity app — replacing guilt-driven checklists with calm energy and playful sprints.',
+    note: 'Inspired my open-source FeelGood Productivity app — calm energy and playful focus sprints.',
   },
   {
     id: 'systems',
-    title: 'Distributed Systems & Architecture',
-    subtitle: 'Idempotency, consensus, failure modes & scale',
+    title: 'Distributed Systems',
+    subtitle: 'Idempotency & scale',
     spineColor: 'bg-indigo-600',
     textColor: 'text-white',
-    note: 'Deep dives into event-driven design, database locking, and fault tolerance that directly power PayFlow, LogLens & TaskPulse.',
+    note: 'Event-driven design, leasing & fault tolerance that power PayFlow, LogLens & TaskPulse.',
   },
   {
     id: 'cosmos-mind',
-    title: 'Astronomy, Aviation & Mind',
-    subtitle: 'Cosmos, Air Force engineering & cognitive growth',
+    title: 'Cosmos, Aviation & Mind',
+    subtitle: 'Astronomy, Air Force & focus',
     spineColor: 'bg-emerald-500',
     textColor: 'text-zinc-950',
-    note: 'Fascinated by space, aviation mechanics, meditation (*Waking Up*), botany/bonsai, and training the brain for rapid learning.',
+    note: 'Curious about astronomy, aviation, botany/bonsai, meditation (Waking Up) & cognitive growth.',
   },
   {
     id: 'why-book',
     title: '1000+ Why (Authoring)',
-    subtitle: 'Visual science encyclopaedia for ages 8–12',
+    subtitle: 'Visual kids encyclopaedia',
     spineColor: 'bg-rose-500',
     textColor: 'text-white',
-    note: 'Personally crafting a 200+ page illustrated curiosity book answering 1,000+ "Why?" questions across science, nature & space.',
+    note: 'Crafting a 200+ page illustrated book answering 1,000+ science & nature questions for ages 8–12.',
   },
 ];
 
 export const CREATOR_VENTURES: CreatorVenture[] = [
   {
     id: 'trrendzz',
-    name: 'Trrendzz (YouTube)',
-    badge: '~2.5K Subscribers',
-    summary:
-      'Creator channel sharing snappy gaming, GTA VI, tech & trending short-form entertainment clips.',
-    accent: 'border-rose-500/35 bg-rose-500/8',
+    name: 'Trrendzz',
+    badge: '~2.5K YT Subs',
+    summary: 'Gaming, GTA VI, tech & trending short-form entertainment clips.',
+    accent: 'border-rose-500/30 bg-rose-500/8',
   },
   {
     id: 'ghumzo',
-    name: 'Ghumzo Travel',
-    badge: 'Travel Venture',
-    summary:
-      'Curated group travel concept organizing Goa & Manali getaways with hotels, transit & activities.',
-    accent: 'border-amber-500/35 bg-amber-500/8',
+    name: 'Ghumzo',
+    badge: 'Group Travel',
+    summary: 'Curated Goa & Manali group getaways with transit, stays & experiences.',
+    accent: 'border-amber-500/30 bg-amber-500/8',
   },
   {
     id: 'silent-progress',
     name: 'silent_progress_ps',
-    badge: '9:16 Reels Lab',
-    summary:
-      'Dark, minimal motivational & science-fact vertical Shorts powered by my ReelForge automation engine.',
-    accent: 'border-violet-500/35 bg-violet-500/8',
+    badge: '9:16 Reels',
+    summary: 'Minimal motivational & science-fact Shorts built with ReelForge.',
+    accent: 'border-violet-500/30 bg-violet-500/8',
   },
   {
     id: 'encyclopedia',
-    name: '1000+ Why Encyclopaedia',
-    badge: 'Book Project · Ages 8–12',
-    summary:
-      '200+ page visual curiosity book mixing illustrations, diagrams & science facts to spark young minds.',
-    accent: 'border-emerald-500/35 bg-emerald-500/8',
+    name: '1000+ Why Book',
+    badge: 'Ages 8–12',
+    summary: '200+ page illustrated science & curiosity encyclopaedia in progress.',
+    accent: 'border-emerald-500/30 bg-emerald-500/8',
   },
 ];
 
 export const CURIOSITY_WHYS: CuriosityWhy[] = [
   {
     topic: 'Astronomy',
-    question: 'Why do stars appear to twinkle in the night sky?',
+    question: 'Why do stars twinkle while planets shine steady?',
     answer:
-      'Starlight bends rapidly as it passes through shifting pockets of warm and cool air in Earth’s atmosphere — planets shine steadier because they appear slightly wider than pinpoint stars.',
+      'Pinpoint starlight bends across shifting pockets of warm & cool air in Earth’s atmosphere; closer planets have wider apparent disks that average out the shimmer.',
   },
   {
     topic: 'Aviation',
-    question: 'Why do commercial jets cruise around 35,000 feet?',
+    question: 'Why do jets cruise near 35,000 feet?',
     answer:
-      'Thinner air at high altitude drastically lowers aerodynamic drag for better fuel burn while keeping aircraft comfortably above most turbulent weather.',
+      'Thinner high-altitude air slashes aerodynamic drag for fuel efficiency while keeping cabins comfortably above most storms.',
   },
   {
-    topic: 'Distributed Tech',
+    topic: 'Systems',
     question: 'Why do payment APIs require idempotency keys?',
     answer:
-      'Because mobile networks drop and clients retry! An idempotency key guarantees two identical network retries never charge a customer twice.',
+      'Networks drop and clients retry — idempotency keys ensure a repeated request never double-charges a user.',
   },
   {
     topic: 'Botany',
-    question: 'Why do coastal walks and indoor plants lower stress?',
+    question: 'Why do greenery and coastal walks reset focus?',
     answer:
-      'Steady natural rhythm, greenery, and rhythmic breathing reduce cortisol and restore directed attention — the same philosophy behind FeelGood Productivity.',
+      'Natural rhythm lowers cortisol and restores directed attention — fueling calm, sustainable productivity.',
   },
 ];
 
 export const FITNESS_HABIT = {
-  streakLabel: '6 Days / Week · ~90 min Sessions',
-  goal: 'Stamina, endurance, cardio (treadmill, cycling, cross-trainer), calisthenics & Sunday recovery.',
-  coastalRoutine: 'Alibag morning beach walks, pull-ups, dips, yoga & zero alcohol.',
+  streakLabel: '6 Days / Week · ~90m',
+  summary: 'Cardio, calisthenics, stamina & Alibag beach walks. Rest on Sunday. Zero alcohol.',
   days: [
-    { day: 'Mon', active: true },
-    { day: 'Tue', active: true },
-    { day: 'Wed', active: true },
-    { day: 'Thu', active: true },
-    { day: 'Fri', active: true },
-    { day: 'Sat', active: true },
-    { day: 'Sun', active: false },
+    { day: 'M', active: true },
+    { day: 'T', active: true },
+    { day: 'W', active: true },
+    { day: 'T', active: true },
+    { day: 'F', active: true },
+    { day: 'S', active: true },
+    { day: 'S', active: false },
   ],
 } as const;
 
@@ -419,106 +359,55 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: 'tap',
     name: 'TAP — AI Test Automation Platform',
-    tagline: 'Enterprise Case Study · Founding Engineer & Owner (Amdocs / AT&T)',
+    tagline: 'Founding Engineer & Owner · Amdocs / AT&T',
     summary:
-      'Built from an empty repo to ~120,000 lines covering 815+ automated tests across 11 microservices, 32 mTLS Kafka topics, PostgreSQL, and Playwright UI with LLM-assisted Jira-to-test authoring.',
+      '~120K-line AI-assisted test platform covering 815+ automated tests across 11 microservices, 32 mTLS Kafka topics & secret-redacted CI.',
     category: 'ai',
     badge: 'Enterprise Flagship',
-    stack: [
-      'Java',
-      'Python',
-      'LLM Agents & MCP',
-      'Kafka (mTLS)',
-      'PostgreSQL',
-      'Playwright',
-      'Jenkins / OpenShift',
-    ],
+    stack: ['Java', 'Python', 'LLM Agents & MCP', 'Kafka (mTLS)', 'PostgreSQL', 'Playwright', 'OpenShift'],
     highlights: [
-      'Authored 59% of commits across 723 files & 628-keyword reusable three-tier framework across 10 domains',
-      'AI authoring layer turns Jira tickets into dry-run-validated tests using 6 prompt templates & 19-doc KB',
-      'Secret-redaction listener guarantees zero JWT, bearer token, or WS-Security leakage in CI logs (41 self-tests)',
-      'Daily 6-way parallel Jenkins pipelines on OpenShift with SonarQube & Veracode gates',
+      'Authored 59% of commits across 723 files & 628-keyword three-tier framework',
+      'LLM authoring layer turns Jira tickets into dry-run-validated automated tests',
+      'Secret-redaction listener guarantees zero JWT/token leakage in CI logs',
     ],
-    architectureFlow: [
-      'Jira Ticket',
-      'LLM Agent + 19-Doc KB',
-      '628-Keyword Runner',
-      'SOAP/REST + 32 Kafka Topics',
-      'Redacted CI Report',
-    ],
+    architectureFlow: ['Jira Ticket', 'LLM Agent + KB', '628-Keyword Runner', '32 Kafka Topics', 'Redacted CI'],
     featured: true,
-    visibilityNote: 'Proprietary Amdocs / AT&T platform — architectural overview shown',
+    visibilityNote: 'Proprietary enterprise platform — architecture summary shown',
   },
   {
     id: 'payflow',
     name: 'PayFlow',
-    tagline: 'Real-Time Payment Processing Microservices & Fraud Engine',
+    tagline: 'Real-Time Payment Microservices & Fraud Engine',
     summary:
-      'Asynchronous event-driven payment platform with 3 decoupled Spring Boot microservices communicating over Kafka, powered by an in-memory sliding-window fraud velocity detector.',
+      'Three decoupled Spring Boot microservices over Kafka with in-memory sliding-window fraud velocity detection and ACID idempotency.',
     category: 'distributed',
     badge: 'Microservices',
-    stack: ['Java 21', 'Spring Boot 3.2', 'Apache Kafka', 'PostgreSQL 16', 'Docker Compose', 'JUnit 5'],
+    stack: ['Java 21', 'Spring Boot 3.2', 'Apache Kafka', 'PostgreSQL 16', 'Docker Compose'],
     highlights: [
-      'Decoupled payment-service, fraud-detection-service & notification-service via Kafka topics',
-      'Concurrent sliding-window rate limiters catching velocity breaches, currency mismatches & anomalies',
-      'Strict idempotency keys, ACID state transitions & full audit trail',
+      'Decoupled payment, fraud-detection & notification services via Kafka',
+      'Sliding-window rate limiters catch velocity spikes & currency anomalies',
+      'Strict idempotency keys & resilient state transitions',
     ],
-    architectureFlow: [
-      'Payment API',
-      'Kafka Event Bus',
-      'Sliding-Window Fraud Engine',
-      'PostgreSQL ACID Ledger',
-      'Notification Service',
-    ],
+    architectureFlow: ['Payment API', 'Kafka Bus', 'Sliding-Window Fraud', 'PostgreSQL ACID', 'Notify'],
     githubUrl: 'https://github.com/shubhamraghawant/payflow',
     featured: true,
   },
   {
     id: 'taskpulse',
     name: 'TaskPulse',
-    tagline: 'Distributed Task Scheduling & Worker Coordination Engine',
+    tagline: 'Distributed Task Scheduling & Leader Leasing',
     summary:
-      'Fault-tolerant multi-node task coordinator solving split-brain scheduling via atomic database leader leasing, priority worker pools, exponential backoff retries, and dead-letter queues.',
+      'Multi-node task coordinator preventing split-brain runs via atomic DB leader leases, priority worker pools, exponential backoff & DLQ.',
     category: 'distributed',
     badge: 'Distributed Engine',
-    stack: ['Java 21', 'Spring Boot 3.2', 'PostgreSQL 16', 'Docker Compose', 'OpenAPI 3', 'JUnit 5'],
+    stack: ['Java 21', 'Spring Boot 3.2', 'PostgreSQL 16', 'Docker Compose', 'OpenAPI 3'],
     highlights: [
-      'Atomic heartbeat lease (TASK_PULSE_LEADER) prevents duplicate execution across active-active nodes',
-      'Priority worker queue (CRITICAL > HIGH > NORMAL > LOW) with graceful thread draining',
-      'Resilient retry state machine with exponential backoff and automatic DLQ isolation',
+      'Atomic DB heartbeat lease (TASK_PULSE_LEADER) prevents duplicate execution',
+      'Priority queue (CRITICAL > HIGH > NORMAL > LOW) with graceful draining',
+      'Exponential backoff retries & automatic dead-letter queue isolation',
     ],
-    architectureFlow: [
-      'REST / Cron Submit',
-      'Leader Lease Check',
-      'Priority Worker Pool',
-      'Retry / Exponential Backoff',
-      'DLQ & Audit Telemetry',
-    ],
+    architectureFlow: ['Cron / API', 'Leader Lease', 'Priority Pool', 'Backoff Retry', 'DLQ'],
     githubUrl: 'https://github.com/shubhamraghawant/taskpulse',
-    featured: true,
-  },
-  {
-    id: 'loglens',
-    name: 'LogLens',
-    tagline: 'Distributed Log Aggregation & Real-Time Alerting Platform',
-    summary:
-      'Centralized observability pipeline simulating 5 microservices streaming structured logs to Kafka (logs.raw), persisted via batch JDBC with sliding-window threshold alerting.',
-    category: 'distributed',
-    badge: 'Observability',
-    stack: ['Java 21', 'Spring Boot 3.2', 'Apache Kafka', 'PostgreSQL 16', 'Docker Compose', 'OpenAPI 3'],
-    highlights: [
-      'Ingests structured microservice telemetry through Kafka logs.raw into PostgreSQL',
-      'Real-time anomaly detector triggers alerts on >10 errors/min or >3 FATALs/min to logs.alerts',
-      'Paginated multi-criteria search REST APIs with 24h error ratios & SRE acknowledgment workflow',
-    ],
-    architectureFlow: [
-      '5 Microservices',
-      'Kafka logs.raw',
-      'Batch JDBC Sink',
-      'Threshold Window Detector',
-      'Kafka logs.alerts',
-    ],
-    githubUrl: 'https://github.com/shubhamraghawant/loglens',
     featured: true,
   },
   {
@@ -526,46 +415,34 @@ export const PROJECTS: ProjectItem[] = [
     name: 'SmartHire',
     tagline: 'AI-Powered Full-Stack Job Application Tracker',
     summary:
-      'Drag-and-drop React 18 Kanban pipeline backed by Spring Boot 3, JWT security, and a pure-Java skill tokenization & match-scoring engine.',
+      'React 18 drag-and-drop Kanban pipeline backed by Spring Boot 3, stateless JWT auth, and a pure-Java resume-JD match scorer.',
     category: 'ai',
     badge: 'Full-Stack + AI',
-    stack: ['Java 21', 'Spring Boot 3', 'React 18', 'TypeScript', 'Tailwind CSS', 'Spring Security JWT', 'Docker'],
+    stack: ['Java 21', 'Spring Boot 3', 'React 18', 'TypeScript', 'JWT', 'Docker'],
     highlights: [
-      'Interactive drag-and-drop Kanban status board with BCrypt + stateless JWT authentication',
-      'Pure-Java Match Scoring Engine computes 0–100% JD vs resume score & surfaces missing skills',
-      'Multi-stage Docker builds combining Spring Boot API, PostgreSQL & Nginx frontend',
+      'Kanban board with BCrypt + stateless JWT authentication',
+      'Pure-Java tokenizer scores 0–100% JD-resume match & surfaces missing skills',
+      'Multi-stage Docker builds with PostgreSQL & Nginx',
     ],
-    architectureFlow: [
-      'React Kanban UI',
-      'JWT Security Filter',
-      'Spring Boot REST API',
-      'Token Match Scorer',
-      'PostgreSQL Store',
-    ],
+    architectureFlow: ['React Kanban', 'JWT Filter', 'Spring Boot API', 'Token Scorer', 'PostgreSQL'],
     githubUrl: 'https://github.com/shubhamraghawant/smarthire',
     featured: true,
   },
   {
     id: 'feelgood-productivity',
     name: 'FeelGood Productivity',
-    tagline: 'Playful Pastel Productivity Sanctuary Inspired by Ali Abdaal',
+    tagline: 'Mindful Pastel Productivity Web App',
     summary:
-      'Mindful productivity workspace blending circadian horizon blocks, interactive blooming botanical habits, water hydration tracker, box breathing, and focus sprints.',
+      'Circadian timeline, blooming botanical habit plant, water tracker, 4-4-4-4 box breathing & focus sprint timer inspired by Ali Abdaal.',
     category: 'fullstack',
     badge: 'Live Web App',
-    stack: ['TypeScript', 'React', 'Web Audio', 'Local Persistence', 'GitHub Pages'],
+    stack: ['TypeScript', 'React', 'Web Audio', 'GitHub Pages'],
     highlights: [
-      'Interactive Blooming Sanctuary plant grows from seed to full lotus with completed intentions',
-      '4-4-4-4 Box Breathing reset with ambient audio + 24h circadian rhythm visualizer',
-      'Live deployed and publicly usable directly in browser',
+      'Blooming Sanctuary plant grows as daily intentions complete',
+      'Box breathing audio cues + circadian energy check-ins',
+      'Live deployed and interactive in browser',
     ],
-    architectureFlow: [
-      'Energy Check-In',
-      'Daily Highlight',
-      '5m / 25m Flow Sprint',
-      'Hydration Tracker',
-      'Blooming Sanctuary',
-    ],
+    architectureFlow: ['Energy Check', 'Highlight', 'Focus Sprint', 'Hydrate', 'Bloom'],
     githubUrl: 'https://github.com/shubhamraghawant/feelgood-productivity',
     liveUrl: 'https://shubhamraghawant.github.io/feelgood-productivity/',
     featured: true,
@@ -573,109 +450,98 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: 'rentflow',
     name: 'RentFlow',
-    tagline: 'Offline-First PWA for Property Rent & Electricity Billing',
+    tagline: 'Offline-First Billing PWA + WhatsApp Dispatch',
     summary:
-      'Zero-backend offline-capable mobile web app calculating electricity meter deltas, monthly rent totals, and launching 1-click pre-filled WhatsApp & SMS invoices.',
+      'Zero-backend mobile PWA tracking electricity meter deltas, computing rent invoices, and launching 1-tap WhatsApp & SMS bills.',
     category: 'fullstack',
     badge: 'Live Offline PWA',
-    stack: ['JavaScript', 'Service Worker PWA', 'LocalStorage', 'WhatsApp & SMS Deep Links'],
+    stack: ['JavaScript', 'Service Worker PWA', 'LocalStorage', 'WhatsApp API'],
     highlights: [
-      'Runs 100% offline via Service Worker & installable as a phone home-screen app',
-      'Tracks previous/current meter readings with dynamic unit rates & room rent calculations',
-      'Instant WhatsApp & SMS bill dispatch with zero server costs',
+      'Installable offline PWA via Service Worker',
+      'Computes meter reading deltas & room rent locally',
+      '1-click pre-filled WhatsApp & SMS invoice dispatch',
     ],
-    architectureFlow: [
-      'Meter Delta Input',
-      'Local Bill Calculator',
-      'Offline Cache',
-      '1-Click WhatsApp/SMS',
-    ],
+    architectureFlow: ['Meter Input', 'Local Calc', 'Offline Cache', 'WhatsApp/SMS'],
     githubUrl: 'https://github.com/shubhamraghawant/rentflow',
     liveUrl: 'https://shubhamraghawant.github.io/rentflow/',
     featured: true,
   },
   {
+    id: 'loglens',
+    name: 'LogLens',
+    tagline: 'Distributed Log Aggregation & Alerting',
+    summary:
+      'Centralized observability pipeline streaming 5 microservices to Kafka (logs.raw) with sliding-window threshold alerting to logs.alerts.',
+    category: 'distributed',
+    badge: 'Observability',
+    stack: ['Java 21', 'Spring Boot 3.2', 'Apache Kafka', 'PostgreSQL 16'],
+    highlights: [
+      'Batch JDBC log ingestion via Kafka logs.raw',
+      'Triggers alerts on >10 errors/min or >3 FATALs/min',
+      'Paginated REST queries & SRE acknowledgment APIs',
+    ],
+    architectureFlow: ['5 Services', 'Kafka logs.raw', 'Batch JDBC', 'Window Alert', 'logs.alerts'],
+    githubUrl: 'https://github.com/shubhamraghawant/loglens',
+  },
+  {
     id: 'vidyasphere',
     name: 'Vidyasphere',
-    tagline: 'Bilingual Multi-Branch School & Sanstha Management ERP',
+    tagline: 'Bilingual Multi-Branch School ERP (EN / मराठी)',
     summary:
-      'Multi-institution educational management platform supporting English and Marathi interfaces across primary schools and colleges with SQLite WAL storage.',
+      'Multi-institution education portal supporting English & Marathi interfaces backed by Express 5 and SQLite WAL storage.',
     category: 'fullstack',
     badge: 'Full-Stack ERP',
-    stack: ['Node.js', 'Express 5', 'SQLite (WAL)', 'Tailwind CSS', 'Docker'],
+    stack: ['Node.js', 'Express 5', 'SQLite WAL', 'Tailwind CSS', 'Docker'],
     highlights: [
-      'Seamless bilingual toggle between English & मराठी (Marathi)',
-      'Unified multi-branch school & college administration backed by Express 5 + SQLite WAL',
-      'Backed by 13/13 automated API tests and Dockerized deployment',
+      'Seamless English & मराठी (Marathi) UI toggle',
+      'Multi-branch school/college hierarchy & 13/13 passing API tests',
     ],
-    architectureFlow: [
-      'Bilingual UI (EN/MR)',
-      'Express 5 REST API',
-      'Multi-Branch Auth',
-      'SQLite WAL Engine',
-    ],
+    architectureFlow: ['Bilingual UI', 'Express 5 API', 'SQLite WAL'],
     githubUrl: 'https://github.com/shubhamraghawant/vidyasphere',
   },
   {
     id: 'reelforge',
     name: 'ReelForge & YouTube Clipper',
-    tagline: 'Autonomous 9:16 Video Engine + AI Shorts Clipper Studio',
+    tagline: 'Autonomous 9:16 Video Engine + Shorts Clipper',
     summary:
-      'Dual-engine Python automation suite powering silent_progress_ps & Trrendzz workflows: procedural 9:16 video synthesis, kinetic typography, ambient audio & smart YouTube clipping.',
+      'Python automation engine generating procedural 9:16 videos, kinetic typography, ambient audio & smart YouTube Shorts clipping.',
     category: 'ai',
     badge: 'Lab Build · Python',
-    stack: ['Python', 'Procedural Video', 'Kinetic Typography', 'Audio Synth', 'YouTube & IG APIs'],
+    stack: ['Python', 'Video Synth', 'Audio Synth', 'YouTube & IG APIs'],
     highlights: [
-      'Generates 100% original 9:16 vertical videos with retention guardrails & synthesized ambient sound',
-      'Companion YouTube Clipper studio isolates high-engagement moments into Shorts-ready clips',
-      'Automates multi-platform publishing to YouTube Shorts and Instagram Reels',
+      'Generates original 9:16 Shorts/Reels with retention guardrails',
+      'Companion YouTube Clipper extracts highlight clips automatically',
     ],
-    architectureFlow: [
-      'Script / Source Video',
-      'AI Clip & Visual Synth',
-      'Kinetic Typography',
-      'Audio Pad Mix',
-      'Shorts & Reels Publish',
-    ],
-    visibilityNote: 'Active local lab project — featured by request',
+    architectureFlow: ['Source / Script', 'AI Clip & Visuals', 'Audio Mix', 'Auto Publish'],
+    visibilityNote: 'Active local lab project',
   },
   {
     id: 'tech-richie',
     name: 'Tech Richie',
-    tagline: 'Native macOS Browser with Zero-Server AI Tools',
+    tagline: 'Native macOS Swift 6 Browser + Zero-Server AI',
     summary:
-      'Calm, native macOS Apple Silicon browser written in Swift 6 combining Arc-inspired workspace navigation with Dia-style zero-server AI productivity tools.',
+      'Apple Silicon native browser combining Arc-style workspace ergonomics with on-device AI tools using SwiftUI, AppKit, WebKit & GRDB.',
     category: 'creative',
     badge: 'Lab Build · Swift 6',
-    stack: ['Swift 6', 'SwiftUI', 'AppKit', 'WebKit (WKWebView)', 'GRDB SQLite'],
+    stack: ['Swift 6', 'SwiftUI', 'AppKit', 'WebKit', 'GRDB SQLite'],
     highlights: [
-      'Native macOS performance built specifically for Apple Silicon (arm64)',
-      'Arc-style vertical workspace ergonomics paired with zero-server on-device AI tools',
-      'SQLite persistence via GRDB and tested with Swift Testing',
+      'Apple Silicon native performance with Swift 6 & SwiftUI',
+      'Arc-inspired spaces + zero-server AI productivity tools',
     ],
-    architectureFlow: [
-      'SwiftUI + AppKit Shell',
-      'Workspace Navigator',
-      'WKWebView Tabs',
-      'Zero-Server AI Layer',
-      'GRDB SQLite',
-    ],
-    visibilityNote: 'Active local macOS Swift build — featured by request',
+    architectureFlow: ['SwiftUI Shell', 'WKWebView', 'Zero-Server AI', 'GRDB SQLite'],
+    visibilityNote: 'Active local macOS project',
   },
   {
     id: 'folio',
-    name: 'Folio v1 (3D Bookshop Hero)',
-    tagline: 'Three.js Interactive 3D Bookshop Experiment',
+    name: 'Folio v1 (3D Bookshop)',
+    tagline: 'Three.js 3D Bookshop Hero Prototype',
     summary:
-      'Early Three.js & CSS 3D bookshop hero prototype celebrating my love for reading and playful interactive web graphics.',
+      'Interactive Three.js rising 3D bookshop experiment celebrating my love of reading.',
     category: 'creative',
     badge: '3D Archive',
-    stack: ['Three.js', 'Vite', 'HTML', 'CSS'],
-    highlights: [
-      'Animated rising 3D book shelf hero built directly with Three.js',
-      'Predecessor to this Bento + Playful Toybox universe',
-    ],
-    architectureFlow: ['Three.js Scene', 'CSS Staging', 'Interactive Book Motion'],
+    stack: ['Three.js', 'Vite', 'CSS'],
+    highlights: ['Interactive 3D book stack hero in Three.js'],
+    architectureFlow: ['Three.js Scene', 'Book Motion'],
     githubUrl: 'https://github.com/shubhamraghawant/folio',
   },
 ];
@@ -683,12 +549,12 @@ export const PROJECTS: ProjectItem[] = [
 export const EXPERIENCE: ExperienceItem[] = [
   {
     id: 'amdocs-ai',
-    role: 'AI Software Engineer (Founding Engineer — TAP & DevPack)',
-    company: 'Amdocs · Pune (Agentic Era Transformation)',
+    role: 'AI Software Engineer (TAP & DevPack)',
+    company: 'Amdocs · Pune',
     period: '2024 – Present',
     summary:
-      'Moved officially into AI Software Engineering; architected & own TAP from an empty repository for AT&T’s order-provisioning stack and contributed to DevPack AI-enabled workflows.',
-    metrics: ['~120K LOC', '815+ Tests', '32 Kafka mTLS Topics', 'Cursor AI Certified'],
+      'Founding engineer & owner of TAP (~120K LOC, 815+ tests, LLM Jira-to-test authoring) and contributor to DevPack AI workflows.',
+    metrics: ['~120K LOC', '815+ Tests', 'Cursor AI Certified'],
   },
   {
     id: 'amdocs-swe',
@@ -696,8 +562,8 @@ export const EXPERIENCE: ExperienceItem[] = [
     company: 'Amdocs · Pune',
     period: 'Jul 2024 – Aug 2026',
     summary:
-      'Built and operated Java/Spring Boot activation microservices on AWS & Kubernetes across 10+ zero-rollback release cycles; resolved 80+ production incidents at 90% SLA and mentored 20+ engineers.',
-    metrics: ['10+ Zero-Rollback Releases', '80+ Incidents Resolved', '20+ Mentored (~90% Faster Ramp-up)'],
+      'Shipped AWS/Kubernetes Java microservices across 10+ zero-rollback releases, resolved 80+ incidents at 90% SLA & mentored 20+ engineers.',
+    metrics: ['10+ Releases', '80+ Incidents', '20+ Mentored'],
   },
   {
     id: 'amdocs-ase',
@@ -705,8 +571,8 @@ export const EXPERIENCE: ExperienceItem[] = [
     company: 'Amdocs · Pune',
     period: 'May 2022 – Jul 2024',
     summary:
-      'Delivered Java activation components across VFIE & TEF PMX upgrades on AWS and onboarded the Azercell carrier account inside the very first sprint.',
-    metrics: ['95% SLA Defect Closure', '98% Release Success', 'Azercell Sprint-1 Delivery'],
+      'Built Java activation services for VFIE & TEF PMX upgrades and delivered Azercell carrier onboarding in sprint 1.',
+    metrics: ['95% SLA', '98% Release Rate'],
   },
 ];
 
@@ -715,13 +581,13 @@ export const EDUCATION = [
     degree: 'PG Diploma in Advanced Computing (PG-DAC)',
     school: 'CDAC Nagpur',
     period: '2021 – 2022',
-    note: 'Pivoted cleanly from mechanical engineering into full-stack & distributed systems engineering.',
+    note: 'Pivoted from mechanical engineering into distributed software systems.',
   },
   {
     degree: 'B.E. Mechanical Engineering',
-    school: 'Pimpri Chinchwad College of Engineering (PCCOE), Pune',
+    school: 'PCCOE, Pune',
     period: '2016 – 2020',
-    note: 'Systems thinking, root-cause discipline & engineering fundamentals.',
+    note: 'Engineering fundamentals & root-cause problem solving.',
   },
 ];
 
@@ -735,45 +601,40 @@ export const CERTIFICATIONS = [
 export const RECOGNITION = [
   {
     source: 'Client Leadership (Azercell ADL)',
-    quote:
-      'Recognised for dramatic technical growth, independent ownership of production issues, and shared with the wider delivery team.',
+    quote: 'Praised for steep technical growth & independent issue ownership across delivery.',
   },
   {
-    source: 'Delivery & Senior Leadership',
-    quote:
-      'Named a “versatile and diligent developer” & “key developer” with an “excellent learning curve” across solution design & mentoring.',
+    source: 'Senior Leadership',
+    quote: 'Named “key developer” & “versatile engineer” for solution design & onboarding.',
   },
   {
     source: 'Peers & 20+ Mentees',
-    quote:
-      'Praised for approachable knowledge transfers, a 922-line onboarding runbook, and organising team-building events.',
+    quote: 'Appreciated for clear KTs, a 922-line onboarding runbook & team-building.',
   },
 ];
 
 export const SKILL_GROUPS = [
   {
-    group: 'Backend & Distributed',
-    items: ['Java 17/21', 'Spring Boot 3', 'Spring MVC / JPA', 'Microservices', 'Event-Driven Systems', 'Idempotency', 'REST & SOAP/OSS-J'],
+    group: 'Backend',
+    items: ['Java 17/21', 'Spring Boot 3', 'Microservices', 'Idempotency', 'REST & SOAP'],
   },
   {
-    group: 'Streaming & Cloud',
-    items: ['Apache Kafka (mTLS)', 'AWS', 'Kubernetes', 'OpenShift', 'Docker & Podman', 'PostgreSQL', 'Jenkins & GitHub Actions'],
+    group: 'Cloud & Kafka',
+    items: ['Apache Kafka (mTLS)', 'AWS', 'Kubernetes', 'OpenShift', 'Docker', 'PostgreSQL'],
   },
   {
-    group: 'Security & Quality',
-    items: ['Spring Security (JWT)', 'Secret Redaction', 'Azure Key Vault', 'JUnit 5 / TDD', 'Playwright', 'SonarQube & Veracode'],
+    group: 'Security & CI',
+    items: ['Spring Security JWT', 'Secret Redaction', 'JUnit 5', 'Playwright', 'Jenkins', 'SonarQube'],
   },
   {
-    group: 'AI, Frontend & Native',
-    items: ['Cursor AI & MCP', 'LLM Agents & Prompts', 'Python', 'React 18/19 & TypeScript', 'Tailwind CSS', 'Swift 6 / SwiftUI'],
+    group: 'AI & Frontend',
+    items: ['Cursor AI & MCP', 'LLM Agents', 'Python', 'React & TypeScript', 'Tailwind CSS', 'Swift 6'],
   },
 ];
 
 export const PLAYFUL_STICKERS = [
   { id: 'motto', emoji: '🎬', label: "DO WHAT YOU CAN'T", bg: 'bg-zinc-900 text-white' },
-  { id: 'java', emoji: '☕', label: 'Java 21 & Spring', bg: 'bg-amber-200 text-zinc-950' },
-  { id: 'kafka', emoji: '⚡', label: '32 Kafka Topics', bg: 'bg-sky-200 text-zinc-950' },
-  { id: 'gym', emoji: '🏋️', label: '6-Day Gym Streak', bg: 'bg-rose-200 text-zinc-950' },
-  { id: 'books', emoji: '📚', label: '1000+ Why Author', bg: 'bg-emerald-200 text-zinc-950' },
-  { id: 'pods', emoji: '🎧', label: 'Waveform & Vergecast', bg: 'bg-violet-200 text-zinc-950' },
+  { id: 'gym', emoji: '🏋️', label: '6-Day Gym', bg: 'bg-rose-200 text-zinc-950' },
+  { id: 'books', emoji: '📚', label: '1000+ Why', bg: 'bg-emerald-200 text-zinc-950' },
+  { id: 'pods', emoji: '🎧', label: 'Tech Pods', bg: 'bg-violet-200 text-zinc-950' },
 ] as const;
