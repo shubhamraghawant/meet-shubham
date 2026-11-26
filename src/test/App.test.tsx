@@ -1,0 +1,70 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { App } from '../App';
+
+describe('App interactive experience & content', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline test')));
+  });
+
+  it('renders Shubham identity, motto, and omits private home street address', () => {
+    render(<App />);
+    expect(screen.getByRole('heading', { name: /Shubham Raghawant/i })).toBeInTheDocument();
+    expect(screen.getAllByText(/DO WHAT YOU CAN'T/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Pune, India/i).length).toBeGreaterThan(0);
+
+    // Ensure no personal street address or house number leaks into the public DOM.
+    expect(document.body.textContent).not.toMatch(/House No\.|Lane\s*\d|Pune-61/i);
+  });
+
+  it('renders all social channels and clickable phone/WhatsApp/email links', () => {
+    render(<App />);
+    expect(
+      screen.getByRole('link', { name: /Connect on Instagram/i }),
+    ).toHaveAttribute('href', 'https://www.instagram.com/raghawant_shubham_rs/');
+    expect(screen.getByRole('link', { name: /Connect on X \(Twitter\)/i })).toHaveAttribute(
+      'href',
+      'https://x.com/SRaghawant',
+    );
+    expect(screen.getByRole('link', { name: /Connect on Threads/i })).toHaveAttribute(
+      'href',
+      'https://www.threads.com/@raghawant_shubham_rs',
+    );
+    expect(screen.getByRole('link', { name: /Connect on Bluesky/i })).toHaveAttribute(
+      'href',
+      'https://bsky.app/profile/sraghawant.bsky.social',
+    );
+    expect(screen.getByRole('link', { name: /Connect on LinkedIn/i })).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/in/shubham-raghawant',
+    );
+    expect(screen.getByRole('link', { name: 'Call' })).toHaveAttribute(
+      'href',
+      'tel:+919146390766',
+    );
+    expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
+      'href',
+      'https://wa.me/919146390766',
+    );
+  });
+
+  it('supports interactive terminal commands, bubble wrap, and project modal', async () => {
+    render(<App />);
+
+    // Run terminal command
+    const input = screen.getByLabelText(/Interactive terminal input/i);
+    fireEvent.change(input, { target: { value: 'podcasts' } });
+    fireEvent.submit(input.closest('form')!);
+    expect(screen.getAllByText(/Waveform: The MKBHD Podcast/i).length).toBeGreaterThan(0);
+
+    // Pop bubbles to advance bloom
+    const bubble1 = screen.getByRole('button', { name: /Bubble 1 unpopped/i });
+    fireEvent.click(bubble1);
+    expect(screen.getByRole('button', { name: /Bubble 1 popped/i })).toBeInTheDocument();
+
+    // Open Architecture Modal on first project
+    const archButtons = screen.getAllByRole('button', { name: 'Architecture' });
+    fireEvent.click(archButtons[0]);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+});

@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --bg-canvas: #faf7f2;
+  --bg-card: #ffffff;
+  --bg-muted: #f2ede4;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --border-card: rgba(24, 24, 27, 0.14);
+  --shadow-bento: 0 8px 28px -12px rgba(24, 24, 27, 0.12);
+  --shadow-tactile: 4px 4px 0px #18181b;
+  --dot-color: rgba(24, 24, 27, 0.085);
+}
+
+.dark {
+  --bg-canvas: #0b0c10;
+  --bg-card: #14161e;
+  --bg-muted: #1c1f2b;
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --border-card: rgba(255, 255, 255, 0.13);
+  --shadow-bento: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+  --shadow-tactile: 4px 4px 0px #ff6b35;
+  --dot-color: rgba(255, 255, 255, 0.075);
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+  background-size: 24px 24px;
+  color: var(--text-primary);
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.bento-surface {
+  background-color: var(--bg-card);
+  border: 1.5px solid var(--border-card);
+  box-shadow: var(--shadow-bento);
+}
+
+.bento-tactile {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.bento-tactile:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-tactile);
+}
+
+.text-muted-theme {
+  color: var(--text-secondary);
+}
+
+.bg-muted-theme {
+  background-color: var(--bg-muted);
+}
+
+.border-theme {
+  border-color: var(--border-card);
+}
+
+::selection {
+  background-color: #ff6b35;
+  color: #ffffff;
+}
+
+@keyframes eq-bounce {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-eq-1 {
+  animation: eq-bounce 0.85s ease-in-out infinite;
+}
+.animate-eq-2 {
+  animation: eq-bounce 0.65s ease-in-out 0.15s infinite;
+}
+.animate-eq-3 {
+  animation: eq-bounce 0.95s ease-in-out 0.3s infinite;
+}
+.animate-eq-4 {
+  animation: eq-bounce 0.72s ease-in-out 0.08s infinite;
+}
