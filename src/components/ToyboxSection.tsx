@@ -113,7 +113,7 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
     } else if (cmd === 'whoami') {
       response = `${PROFILE.greetingMarathi} ${PROFILE.name} — ${PROFILE.title} (${PROFILE.location}).`;
     } else if (cmd === 'gear') {
-      response = 'Desk: MacBook Air M5 + Dual Monitors + Tactile Board • Phone: iPhone 16 Pro Max • Cursor AI';
+      response = 'Desk: MacBook Air M5 + Dual Monitors + Logitech MX Master 4 + Tactile Board • Phone: iPhone 16 Pro Max • Cursor AI';
     } else if (cmd === 'hobbies') {
       response = 'Tech gadgets & AI models • Books & 1000+ Why • 6-day gym • Astronomy & aviation • Podcasts';
     } else if (cmd === 'podcasts') {

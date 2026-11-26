@@ -183,7 +183,8 @@ export const TECH_RADAR: TechRadarGroup[] = [
     items: [
       { title: 'MacBook Air M5 + Dual Displays', detail: 'All-white dual-motor desk clamshell setup.', tag: 'macOS' },
       { title: 'iPhone 16 Pro Max', detail: 'Daily camera, podcasts, AI testing & commits.', tag: 'iOS' },
-      { title: 'Tactile Mechanical Keyboard', detail: 'Understated clacky board, zero gaming RGB.', tag: 'Desk' },
+      { title: 'Logitech MX Master 4', detail: 'Ergonomic precision mouse for multi-screen flow.', tag: 'Mouse' },
+      { title: 'Tactile Mechanical Keyboard', detail: 'Understated clacky board, zero gaming RGB.', tag: 'Keyboard' },
     ],
   },
   {

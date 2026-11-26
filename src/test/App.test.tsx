@@ -72,6 +72,7 @@ describe('App interactive experience & content', () => {
     fireEvent.change(input, { target: { value: 'gear' } });
     fireEvent.submit(input.closest('form')!);
     expect(screen.getAllByText(/MacBook Air M5/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Logitech MX Master 4/i).length).toBeGreaterThan(0);
 
     // Switch to Bubble Wrap tab and pop a bubble
     fireEvent.click(screen.getByRole('tab', { name: /Bubble Wrap/i }));
