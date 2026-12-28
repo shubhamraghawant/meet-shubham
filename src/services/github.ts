@@ -56,7 +56,7 @@ export const FALLBACK_GITHUB_SNAPSHOT: GitHubSnapshot = {
   login: PROFILE.githubUsername,
   avatarUrl: PROFILE.avatarUrl,
   profileUrl: 'https://github.com/shubhamraghawant',
-  publicRepos: 9,
+  publicRepos: 10,
   followers: 0,
   totalStars: 0,
   topLanguages: [
@@ -162,9 +162,15 @@ function readCachedSnapshot(): GitHubSnapshot | null {
   try {
     const raw = window.sessionStorage.getItem(CACHE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { savedAt: number; data: GitHubSnapshot };
-    if (Date.now() - parsed.savedAt > CACHE_TTL_MS) return null;
-    return parsed.data;
+    const parsed = JSON.parse(raw) as { savedAt?: unknown; data?: unknown };
+    if (typeof parsed.savedAt !== 'number' || Date.now() - parsed.savedAt > CACHE_TTL_MS) {
+      return null;
+    }
+    const data = parsed.data as Partial<GitHubSnapshot> | null;
+    if (!data || typeof data.login !== 'string' || !Array.isArray(data.repos)) {
+      return null;
+    }
+    return data as GitHubSnapshot;
   } catch {
     return null;
   }

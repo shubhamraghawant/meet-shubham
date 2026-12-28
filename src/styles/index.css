@@ -14,8 +14,10 @@
   --text-primary: #1d1d1f;
   --text-secondary: #6e6e73;
   --border-card: rgba(0, 0, 0, 0.075);
+  --border-card-hover: rgba(0, 0, 0, 0.14);
   --shadow-bento: 0 2px 20px -4px rgba(0, 0, 0, 0.04);
-  --shadow-hover: 0 18px 40px -16px rgba(0, 0, 0, 0.12);
+  --shadow-hover: 0 18px 40px -16px rgba(0, 0, 0, 0.11);
+  --spotlight-color: rgba(0, 113, 227, 0.055);
   --accent-blue: #0071e3;
 }
 
@@ -27,26 +29,36 @@
   --text-primary: #f5f5f7;
   --text-secondary: #86868b;
   --border-card: rgba(255, 255, 255, 0.1);
+  --border-card-hover: rgba(255, 255, 255, 0.18);
   --shadow-bento: 0 4px 24px -6px rgba(0, 0, 0, 0.7);
   --shadow-hover: 0 22px 44px -14px rgba(0, 0, 0, 0.85);
+  --spotlight-color: rgba(41, 151, 255, 0.08);
   --accent-blue: #2997ff;
 }
 
 html {
-  scroll-behavior: smooth;
   font-family: var(--font-sans);
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
   min-height: 100vh;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  overflow-x: hidden;
-  transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
+  overflow-x: clip;
+  transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
 }
 
 h1,
@@ -62,26 +74,89 @@ h4,
   font-family: var(--font-mono);
 }
 
+button,
+a {
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
 .bento-surface {
   background-color: var(--bg-card);
   border: 1px solid var(--border-card);
   box-shadow: var(--shadow-bento);
 }
 
+.bento-spotlight {
+  position: relative;
+  isolation: isolate;
+}
+
+.bento-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    var(--spotlight-color),
+    transparent 65%
+  );
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bento-spotlight > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bento-spotlight:hover::before {
+    opacity: 1;
+  }
+}
+
 .bento-elevated {
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-card);
+  transition: border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bento-tactile {
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.28s ease;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.bento-tactile:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-hover);
+@media (hover: hover) and (pointer: fine) {
+  .bento-tactile:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-card-hover);
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+.tactile-press {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.tactile-press:active {
+  transform: scale(0.97);
 }
 
 .text-muted-theme {
@@ -101,6 +176,26 @@ h4,
   color: #ffffff;
 }
 
+/* Subtle custom scrollbars for terminal and modals */
+.scrollbar-subtle {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(128, 128, 128, 0.35) transparent;
+}
+
+.scrollbar-subtle::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-subtle::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-subtle::-webkit-scrollbar-thumb {
+  background-color: rgba(128, 128, 128, 0.32);
+  border-radius: 999px;
+}
+
 @keyframes eq-bounce {
   0%,
   100% {
@@ -113,13 +208,39 @@ h4,
 
 .animate-eq-1 {
   animation: eq-bounce 0.85s ease-in-out infinite;
+  will-change: transform;
 }
 .animate-eq-2 {
   animation: eq-bounce 0.65s ease-in-out 0.15s infinite;
+  will-change: transform;
 }
 .animate-eq-3 {
   animation: eq-bounce 0.95s ease-in-out 0.3s infinite;
+  will-change: transform;
 }
 .animate-eq-4 {
   animation: eq-bounce 0.72s ease-in-out 0.08s infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-eq-1,
+  .animate-eq-2,
+  .animate-eq-3,
+  .animate-eq-4 {
+    animation: none;
+    transform: scaleY(0.65);
+  }
+
+  .bento-tactile:hover {
+    transform: none;
+  }
+
+  .bento-spotlight::before {
+    display: none;
+  }
+
+  .tactile-press:active {
+    transform: none;
+  }
 }

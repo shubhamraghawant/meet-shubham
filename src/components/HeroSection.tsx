@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import confetti from 'canvas-confetti';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
 import { ArrowUpRight, MapPin, RotateCcw, Sparkles } from 'lucide-react';
 import { PLAYFUL_STICKERS, PROFILE } from '../data/profile';
+import { fireConfetti } from '../utils/confetti';
 import { playSparkChime, playTone } from '../utils/sound';
 import { BentoCard } from './BentoCard';
 import { InstagramIcon } from './icons/BrandIcons';
@@ -12,42 +12,78 @@ interface HeroSectionProps {
   onNotify: (message: string) => void;
 }
 
+const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
   const [noteIndex, setNoteIndex] = useState(0);
   const [highFives, setHighFives] = useState(0);
-  const [eyeOffset, setEyeOffset] = useState({ x: 0, y: 0 });
   const [stickerEpoch, setStickerEpoch] = useState(0);
   const buddyRef = useRef<HTMLButtonElement | null>(null);
+  const buddyCenterRef = useRef<{ x: number; y: number } | null>(null);
   const trayRef = useRef<HTMLDivElement | null>(null);
 
+  // GPU-composited spring motion values eliminate per-pixel React re-renders during mouse movement.
+  const rawEyeX = useMotionValue(0);
+  const rawEyeY = useMotionValue(0);
+  const eyeX = useSpring(rawEyeX, { stiffness: 320, damping: 24, mass: 0.4 });
+  const eyeY = useSpring(rawEyeY, { stiffness: 320, damping: 24, mass: 0.4 });
+
   useEffect(() => {
-    const handlePointerMove = (e: PointerEvent) => {
+    const canTrackPointer =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: fine)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!canTrackPointer) return;
+
+    let rafId: number | null = null;
+    let latestX = 0;
+    let latestY = 0;
+
+    const updateBuddyCenter = () => {
       if (!buddyRef.current) return;
       const rect = buddyRef.current.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = e.clientX - cx;
-      const dy = e.clientY - cy;
-      const dist = Math.hypot(dx, dy) || 1;
-      const maxPull = 3.8;
-      setEyeOffset({
-        x: (dx / dist) * Math.min(maxPull, dist / 24),
-        y: (dy / dist) * Math.min(maxPull, dist / 24),
+      buddyCenterRef.current = {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      };
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || document.hidden) return;
+      latestX = e.clientX;
+      latestY = e.clientY;
+      if (rafId !== null) return;
+
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        if (!buddyCenterRef.current) updateBuddyCenter();
+        const center = buddyCenterRef.current;
+        if (!center) return;
+        const dx = latestX - center.x;
+        const dy = latestY - center.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const maxPull = 3.8;
+        rawEyeX.set((dx / dist) * Math.min(maxPull, dist / 24));
+        rawEyeY.set((dy / dist) * Math.min(maxPull, dist / 24));
       });
     };
 
+    updateBuddyCenter();
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    return () => window.removeEventListener('pointermove', handlePointerMove);
-  }, []);
+    window.addEventListener('scroll', updateBuddyCenter, { passive: true });
+    window.addEventListener('resize', updateBuddyCenter, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('scroll', updateBuddyCenter);
+      window.removeEventListener('resize', updateBuddyCenter);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [rawEyeX, rawEyeY]);
 
   const triggerMottoBoost = () => {
     playSparkChime(soundEnabled);
     setNoteIndex((prev) => (prev + 1) % PROFILE.builderNotes.length);
-    try {
-      void confetti({ particleCount: 35, spread: 60, origin: { y: 0.55 } });
-    } catch {
-      // Safe fallback in non-canvas environments.
-    }
+    void fireConfetti({ particleCount: 35, spread: 60, origin: { y: 0.55 } });
     onNotify('DO WHAT YOU CAN’T — next story unlocked');
   };
 
@@ -58,7 +94,7 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
   };
 
   return (
-    <div id="top" className="grid grid-cols-1 gap-5 md:grid-cols-12">
+    <div id="top" className="grid scroll-mt-24 grid-cols-1 gap-5 md:grid-cols-12">
       {/* Main Identity & Interactive Motto Card */}
       <BentoCard className="relative flex flex-col justify-between gap-6 overflow-hidden md:col-span-7" tactile={false}>
         <div className="space-y-4">
@@ -93,10 +129,11 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <motion.button
                 type="button"
-                whileHover={{ scale: 1.015 }}
-                whileTap={{ scale: 0.97 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.96 }}
+                transition={{ type: 'spring', stiffness: 450, damping: 28 }}
                 onClick={triggerMottoBoost}
-                className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-3.5 py-1.5 font-display text-xs font-semibold tracking-wide text-white transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-3.5 py-1.5 font-display text-xs font-semibold tracking-wide text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#2997ff] dark:text-[#0071e3]" />
                 <span>“{PROFILE.motto}”</span>
@@ -105,9 +142,20 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
                 {PROFILE.mottoAuthor} · Tap to cycle
               </span>
             </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-muted-theme sm:text-sm">
-              {PROFILE.builderNotes[noteIndex]}
-            </p>
+            <div className="mt-2.5 min-h-[2.4rem]">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.p
+                  key={noteIndex}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -5 }}
+                  transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+                  className="text-xs leading-relaxed text-muted-theme sm:text-sm"
+                >
+                  {PROFILE.builderNotes[noteIndex]}
+                </motion.p>
+              </AnimatePresence>
+            </div>
           </div>
         </div>
 
@@ -124,7 +172,7 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
                   playTone(soundEnabled, 480, 0.06);
                   setStickerEpoch((n) => n + 1);
                 }}
-                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] text-muted-theme hover:bg-muted-theme"
+                className="tactile-press inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] text-muted-theme hover:bg-muted-theme"
               >
                 <RotateCcw className="h-2.5 w-2.5" />
                 Reset
@@ -133,16 +181,19 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
 
             <div
               ref={trayRef}
-              key={stickerEpoch}
               className="flex min-h-13 flex-wrap items-center gap-2 overflow-hidden rounded-2xl border border-theme bg-[var(--bg-canvas)]/60 p-2.5"
             >
               {PLAYFUL_STICKERS.map((sticker, index) => (
                 <motion.div
-                  key={sticker.id}
+                  key={`${sticker.id}-${stickerEpoch}`}
+                  initial={stickerEpoch > 0 ? { scale: 0.88, opacity: 0.65 } : false}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 26, delay: stickerEpoch > 0 ? index * 0.03 : 0 }}
                   drag
                   dragConstraints={trayRef}
                   dragElastic={0.22}
-                  whileDrag={{ scale: 1.06, zIndex: 20 }}
+                  dragMomentum={false}
+                  whileDrag={{ scale: 1.07, zIndex: 20 }}
                   onDragStart={() => playTone(soundEnabled, 440 + index * 40, 0.05)}
                   className={`cursor-grab select-none rounded-full border border-theme px-3 py-1 text-xs font-medium shadow-xs active:cursor-grabbing ${sticker.bg}`}
                 >
@@ -156,14 +207,14 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
           <div className="flex flex-wrap items-center gap-2.5">
             <a
               href="#projects"
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#0071e3] px-5 py-2 text-xs font-medium text-white transition hover:bg-[#0077ed] sm:text-sm"
+              className="tactile-press inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#0071e3] px-5 py-2 text-xs font-medium text-white hover:bg-[#0077ed] sm:text-sm"
             >
               <span>Explore Work</span>
               <ArrowUpRight className="h-4 w-4" />
             </a>
             <a
               href="#connect"
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-theme bg-[var(--bg-elevated)] px-5 py-2 text-xs font-medium transition hover:border-zinc-400 sm:text-sm"
+              className="tactile-press inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-theme bg-[var(--bg-elevated)] px-5 py-2 text-xs font-medium hover:border-[var(--border-card-hover)] sm:text-sm"
             >
               <span>Direct Connect</span>
             </a>
@@ -172,13 +223,20 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
       </BentoCard>
 
       {/* Clean Editorial Photo Card + Minimal Corner Bento-Bot */}
-      <BentoCard className="flex flex-col justify-between gap-3 md:col-span-5" delay={0.06}>
-        <div className="relative overflow-hidden rounded-2xl bg-[var(--bg-elevated)]">
-          <img
-            src={PROFILE.heroPhotoUrl}
-            alt="Shubham Raghawant outdoors on a mountain trail"
-            className="aspect-[4/4.15] w-full object-cover object-top"
-          />
+      <BentoCard className="flex flex-col justify-between gap-3 md:col-span-5" delay={0.05}>
+        <div className="group relative overflow-hidden rounded-2xl bg-[var(--bg-elevated)]">
+          <picture className="block">
+            <source srcSet={PROFILE.heroPhotoWebpUrl} type="image/webp" />
+            <img
+              src={PROFILE.heroPhotoUrl}
+              alt="Shubham Raghawant outdoors on a mountain trail"
+              width={926}
+              height={958}
+              decoding="async"
+              fetchPriority="high"
+              className="aspect-[4/4.15] w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+            />
+          </picture>
 
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
 
@@ -195,8 +253,9 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
           <motion.button
             ref={buddyRef}
             type="button"
-            whileHover={{ scale: 1.06 }}
-            whileTap={{ scale: 0.92 }}
+            whileHover={{ scale: 1.07 }}
+            whileTap={{ scale: 0.9 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 24 }}
             onClick={triggerHighFive}
             aria-label="Give Bento-Bot a high-five"
             title={`Bento-Bot high-fives: ${highFives}`}
@@ -207,15 +266,17 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
               <circle cx="40" cy="9" r="4.5" fill="#2997FF" />
               <circle cx="30" cy="38" r="7.5" fill="#FFFFFF" />
               <circle cx="50" cy="38" r="7.5" fill="#FFFFFF" />
-              <circle cx={30 + eyeOffset.x} cy={38 + eyeOffset.y} r="3.4" fill="#18181B" />
-              <circle cx={50 + eyeOffset.x} cy={38 + eyeOffset.y} r="3.4" fill="#18181B" />
+              <motion.g style={{ x: eyeX, y: eyeY }}>
+                <circle cx={30} cy={38} r="3.4" fill="#18181B" />
+                <circle cx={50} cy={38} r="3.4" fill="#18181B" />
+              </motion.g>
               <path d="M31 50 Q40 56 49 50" fill="none" stroke="#34C759" strokeWidth="3.2" strokeLinecap="round" />
             </svg>
           </motion.button>
         </div>
 
         <div className="flex items-center justify-between gap-2 px-1">
-          <span className="font-mono text-[11px] text-muted-theme">
+          <span className="font-mono text-[11px] tabular-nums text-muted-theme">
             Bento-Bot high-fives · <strong className="text-[var(--text-primary)]">{highFives}</strong>
           </span>
           <a

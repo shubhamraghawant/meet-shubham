@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Command,
@@ -11,8 +11,8 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { PROFILE, PROJECTS, SOCIAL_CHANNELS } from '../data/profile';
+import { fireConfetti } from '../utils/confetti';
 import { sanitizeContactHref, sanitizeExternalUrl } from '../utils/security';
 
 interface CommandPaletteProps {
@@ -32,6 +32,8 @@ interface PaletteAction {
   run: () => void;
 }
 
+const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 export function CommandPalette({
   open,
   onClose,
@@ -42,15 +44,15 @@ export function CommandPalette({
   onNotify,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  const handleClose = useCallback(() => {
+    setQuery('');
+    setActiveIndex(0);
+    onClose();
+  }, [onClose]);
 
   const actions = useMemo<PaletteAction[]>(() => {
     const sections: PaletteAction[] = [
@@ -98,11 +100,7 @@ export function CommandPalette({
         label: 'Fire Confetti — DO WHAT YOU CAN’T',
         category: 'Fun',
         run: () => {
-          try {
-            void confetti({ particleCount: 70, spread: 75 });
-          } catch {
-            // Ignore in JSDOM.
-          }
+          void fireConfetti({ particleCount: 70, spread: 75 });
           onNotify('DO WHAT YOU CAN’T!');
         },
       },
@@ -143,6 +141,47 @@ export function CommandPalette({
     );
   }, [actions, query]);
 
+  const safeActiveIndex = filtered.length > 0 ? Math.min(activeIndex, filtered.length - 1) : -1;
+
+  useEffect(() => {
+    if (!open) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      previousFocusRef.current?.focus?.();
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        handleClose();
+      } else if (e.key === 'ArrowDown' && filtered.length > 0) {
+        e.preventDefault();
+        setActiveIndex((prev) => (prev + 1) % filtered.length);
+      } else if (e.key === 'ArrowUp' && filtered.length > 0) {
+        e.preventDefault();
+        setActiveIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+      } else if (e.key === 'Enter' && safeActiveIndex >= 0 && filtered[safeActiveIndex]) {
+        e.preventDefault();
+        filtered[safeActiveIndex].run();
+        handleClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, filtered, safeActiveIndex, handleClose]);
+
+  useEffect(() => {
+    if (!open || safeActiveIndex < 0) return;
+    itemRefs.current[safeActiveIndex]?.scrollIntoView?.({ block: 'nearest' });
+  }, [open, safeActiveIndex]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -153,72 +192,114 @@ export function CommandPalette({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 px-4 pt-20 backdrop-blur-md"
+          transition={{ duration: 0.18, ease: SMOOTH_EASE }}
+          onClick={handleClose}
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 px-4 pt-16 backdrop-blur-md sm:pt-20"
         >
           <motion.div
-            initial={{ scale: 0.96, y: -10 }}
-            animate={{ scale: 1, y: 0 }}
-            exit={{ scale: 0.96, y: -8 }}
+            initial={{ scale: 0.96, y: -10, opacity: 0 }}
+            animate={{ scale: 1, y: 0, opacity: 1 }}
+            exit={{ scale: 0.96, y: -8, opacity: 0 }}
+            transition={{ duration: 0.22, ease: SMOOTH_EASE }}
             onClick={(e) => e.stopPropagation()}
             className="bento-elevated w-full max-w-lg overflow-hidden rounded-[26px] shadow-2xl"
           >
             <div className="flex items-center gap-2 border-b border-theme px-4 py-3">
-              <Search className="h-4 w-4 text-muted-theme" />
+              <Search className="h-4 w-4 shrink-0 text-muted-theme" />
               <input
                 autoFocus
                 type="text"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActiveIndex(0);
+                }}
                 placeholder="Search sections, socials, projects, actions…"
                 aria-label="Command search"
+                aria-activedescendant={
+                  safeActiveIndex >= 0 && filtered[safeActiveIndex]
+                    ? `cmd-opt-${filtered[safeActiveIndex].id}`
+                    : undefined
+                }
                 className="w-full bg-transparent text-sm focus:outline-none"
               />
               <button
                 type="button"
-                onClick={onClose}
+                onClick={handleClose}
                 aria-label="Close command palette"
-                className="rounded-lg p-1 text-muted-theme hover:bg-muted-theme"
+                className="tactile-press rounded-lg p-1 text-muted-theme hover:bg-muted-theme"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="max-h-80 overflow-y-auto p-2">
+            <div
+              role="listbox"
+              aria-label="Commands"
+              className="scrollbar-subtle max-h-80 overscroll-contain overflow-y-auto p-2"
+            >
               {filtered.length === 0 ? (
                 <div className="p-6 text-center text-xs text-muted-theme">
                   No matching commands found.
                 </div>
               ) : (
-                filtered.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      item.run();
-                      setQuery('');
-                      onClose();
-                    }}
-                    className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm transition hover:bg-muted-theme"
-                  >
-                    <span className="flex items-center gap-2 font-medium">
-                      {item.id === 'util-theme' &&
-                        (theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />)}
-                      {item.id === 'util-sound' &&
-                        (soundEnabled ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />)}
-                      {item.id.startsWith('util-email') || item.id.startsWith('util-phone') ? (
-                        <Copy className="h-4 w-4 text-orange-500" />
-                      ) : null}
-                      {item.id === 'util-confetti' && <Sparkles className="h-4 w-4 text-amber-500" />}
-                      {!item.id.startsWith('util-') && <Command className="h-3.5 w-3.5 text-muted-theme" />}
-                      {item.label}
-                    </span>
-                    <span className="rounded-md bg-muted-theme px-2 py-0.5 font-mono text-[10px] text-muted-theme">
-                      {item.category}
-                    </span>
-                  </button>
-                ))
+                filtered.map((item, idx) => {
+                  const active = idx === safeActiveIndex;
+                  return (
+                    <button
+                      key={item.id}
+                      ref={(el) => {
+                        itemRefs.current[idx] = el;
+                      }}
+                      id={`cmd-opt-${item.id}`}
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      onClick={() => {
+                        item.run();
+                        handleClose();
+                      }}
+                      className={`tactile-press flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${
+                        active ? 'bg-muted-theme text-[var(--text-primary)]' : 'hover:bg-muted-theme/60'
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-2 font-medium">
+                        {item.id === 'util-theme' &&
+                          (theme === 'dark' ? (
+                            <Sun className="h-4 w-4 shrink-0 text-amber-400" />
+                          ) : (
+                            <Moon className="h-4 w-4 shrink-0" />
+                          ))}
+                        {item.id === 'util-sound' &&
+                          (soundEnabled ? (
+                            <VolumeX className="h-4 w-4 shrink-0" />
+                          ) : (
+                            <Volume2 className="h-4 w-4 shrink-0" />
+                          ))}
+                        {(item.id.startsWith('util-email') || item.id.startsWith('util-phone')) && (
+                          <Copy className="h-4 w-4 shrink-0 text-orange-500" />
+                        )}
+                        {item.id === 'util-confetti' && (
+                          <Sparkles className="h-4 w-4 shrink-0 text-amber-500" />
+                        )}
+                        {!item.id.startsWith('util-') && (
+                          <Command className="h-3.5 w-3.5 shrink-0 text-muted-theme" />
+                        )}
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      <span className="ml-2 shrink-0 rounded-md bg-muted-theme px-2 py-0.5 font-mono text-[10px] text-muted-theme">
+                        {item.category}
+                      </span>
+                    </button>
+                  );
+                })
               )}
+            </div>
+
+            <div className="flex items-center justify-between border-t border-theme px-4 py-2 font-mono text-[10px] text-muted-theme">
+              <span>↑↓ navigate · ↵ select</span>
+              <span>esc to close</span>
             </div>
           </motion.div>
         </motion.div>

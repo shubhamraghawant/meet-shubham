@@ -17,6 +17,28 @@ function getAudioContext(): AudioContext | null {
 
 const PENTATONIC_HZ = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
 
+function scheduleTone(
+  ctx: AudioContext,
+  frequency: number,
+  durationSec: number,
+  type: OscillatorType,
+  gainPeak: number,
+  delaySec = 0,
+): void {
+  const start = ctx.currentTime + delaySec;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(frequency, start);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(gainPeak, start + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + durationSec);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(start);
+  osc.stop(start + durationSec + 0.02);
+}
+
 export function playTone(
   enabled: boolean,
   frequency = 523.25,
@@ -29,18 +51,7 @@ export function playTone(
   if (!ctx) return;
 
   try {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(frequency, now);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + durationSec + 0.02);
+    scheduleTone(ctx, frequency, durationSec, type, gainPeak);
   } catch {
     // Ignore audio context autoplay errors silently.
   }
@@ -61,7 +72,14 @@ export function playPacketTick(enabled: boolean, isAlert = false): void {
 
 export function playSparkChime(enabled: boolean): void {
   if (!enabled) return;
-  playTone(enabled, 523.25, 0.09, 'triangle', 0.055);
-  window.setTimeout(() => playTone(enabled, 659.25, 0.09, 'triangle', 0.055), 55);
-  window.setTimeout(() => playTone(enabled, 783.99, 0.15, 'triangle', 0.065), 115);
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  try {
+    scheduleTone(ctx, 523.25, 0.09, 'triangle', 0.055, 0);
+    scheduleTone(ctx, 659.25, 0.09, 'triangle', 0.055, 0.055);
+    scheduleTone(ctx, 783.99, 0.15, 'triangle', 0.065, 0.115);
+  } catch {
+    // Ignore audio context autoplay errors silently.
+  }
 }

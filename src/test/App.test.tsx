@@ -80,9 +80,25 @@ describe('App interactive experience & content', () => {
     fireEvent.click(bubble1);
     expect(screen.getByRole('button', { name: /Bubble 1 popped/i })).toBeInTheDocument();
 
-    // Open Architecture Modal on first project
+    // Open Architecture Modal on first project and close with Escape
     const archButtons = screen.getAllByRole('button', { name: 'Architecture' });
     fireEvent.click(archButtons[0]);
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    // Empty search state shows clear filters action
+    const search = screen.getByLabelText(/Search projects/i);
+    fireEvent.change(search, { target: { value: 'nonexistent-xyz-999' } });
+    expect(screen.getByText(/No matching projects found/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Clear filters/i }));
+    expect(screen.getAllByRole('button', { name: 'Architecture' }).length).toBeGreaterThan(0);
+
+    // Command palette opens via keyboard shortcut and supports arrow navigation + Escape
+    fireEvent.keyDown(window, { key: 'k', metaKey: true });
+    const cmdInput = await screen.findByLabelText(/Command search/i);
+    expect(cmdInput).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'ArrowDown' });
+    expect(screen.getAllByRole('option')[1]).toHaveAttribute('aria-selected', 'true');
+    fireEvent.keyDown(window, { key: 'Escape' });
   });
 });

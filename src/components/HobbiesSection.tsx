@@ -10,6 +10,8 @@ interface HobbiesSectionProps {
   soundEnabled: boolean;
 }
 
+const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
   const [activeRadar, setActiveRadar] = useState<'desk' | 'hardware' | 'software' | 'ai'>('desk');
   const [activePodcastIdx, setActivePodcastIdx] = useState(0);
@@ -26,7 +28,7 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
   );
 
   return (
-    <section id="hobbies" className="space-y-5">
+    <section id="hobbies" className="scroll-mt-20 space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-[#0071e3] dark:text-[#2997ff]">
@@ -51,35 +53,50 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
             </span>
             <p className="text-xs text-muted-theme">{currentRadar.subtitle}</p>
 
-            <div className="inline-flex flex-wrap gap-1 rounded-full bg-muted-theme p-1">
-              {TECH_RADAR.map((group) => (
-                <button
-                  key={group.id}
-                  type="button"
-                  onClick={() => {
-                    playTone(soundEnabled, 540, 0.05);
-                    setActiveRadar(group.id);
-                  }}
-                  className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-medium transition ${
-                    activeRadar === group.id
-                      ? 'bento-elevated text-[var(--text-primary)] shadow-xs'
-                      : 'text-muted-theme hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {group.label}
-                </button>
-              ))}
+            <div
+              className="inline-flex flex-wrap gap-1 rounded-full bg-muted-theme p-1"
+              role="tablist"
+              aria-label="Tech radar categories"
+            >
+              {TECH_RADAR.map((group) => {
+                const active = activeRadar === group.id;
+                return (
+                  <button
+                    key={group.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      playTone(soundEnabled, 540, 0.05);
+                      setActiveRadar(group.id);
+                    }}
+                    className={`tactile-press relative rounded-full px-2.5 py-1 font-mono text-[10px] font-medium transition-colors ${
+                      active ? 'text-[var(--text-primary)]' : 'text-muted-theme hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="radar-pill"
+                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                        className="bento-elevated absolute inset-0 rounded-full shadow-xs"
+                      />
+                    )}
+                    <span className="relative z-10">{group.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="space-y-2">
+          <motion.div
+            key={activeRadar}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+            className="space-y-2"
+          >
             {currentRadar.items.map((item) => (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="bento-elevated rounded-2xl p-3"
-              >
+              <div key={item.title} className="bento-elevated rounded-2xl p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-display text-xs font-semibold sm:text-sm">{item.title}</span>
                   <span className="rounded-full bg-muted-theme px-2 py-0.5 font-mono text-[10px] text-muted-theme">
@@ -87,9 +104,9 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
                   </span>
                 </div>
                 <p className="mt-1 text-[11px] text-muted-theme">{item.detail}</p>
-              </motion.div>
+              </div>
             ))}
-          </div>
+          </motion.div>
         </BentoCard>
 
         {/* Card 2: Podcast Deck */}
@@ -105,7 +122,7 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
                 playTone(soundEnabled, 480, 0.05);
                 setEqPlaying((v) => !v);
               }}
-              className="inline-flex items-center gap-1 rounded-full border border-theme bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[10px]"
+              className="tactile-press inline-flex items-center gap-1 rounded-full border border-theme bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[10px]"
               aria-label={eqPlaying ? 'Pause visualizer' : 'Animate visualizer'}
             >
               <Radio className="h-3 w-3 text-emerald-500" />
@@ -113,7 +130,13 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
             </button>
           </div>
 
-          <div className={`rounded-2xl bg-gradient-to-br p-4 text-white shadow-sm ${currentPodcast.color}`}>
+          <motion.div
+            key={currentPodcast.id}
+            initial={{ opacity: 0.72, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, ease: SMOOTH_EASE }}
+            className={`rounded-2xl bg-gradient-to-br p-4 text-white shadow-sm ${currentPodcast.color}`}
+          >
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h3 className="font-display text-base font-semibold leading-snug sm:text-lg">
@@ -143,33 +166,49 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
                   href={sanitizeExternalUrl(currentPodcast.url) ?? '#'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full bg-white/18 px-3 py-1 text-[11px] font-medium hover:bg-white/28"
+                  className="tactile-press inline-flex items-center gap-1 rounded-full bg-white/18 px-3 py-1 text-[11px] font-medium hover:bg-white/28"
                 >
                   Open
                   <ExternalLink className="h-3 w-3" />
                 </a>
               )}
             </div>
-          </div>
+          </motion.div>
 
-          <div className="grid grid-cols-3 gap-1 rounded-full bg-muted-theme p-1">
-            {PODCASTS.map((pod, idx) => (
-              <button
-                key={pod.id}
-                type="button"
-                onClick={() => {
-                  playTone(soundEnabled, 500 + idx * 50, 0.05);
-                  setActivePodcastIdx(idx);
-                }}
-                className={`min-h-[34px] truncate rounded-full px-2 py-1 text-[11px] font-medium transition ${
-                  idx === activePodcastIdx
-                    ? 'bento-elevated text-[var(--text-primary)] shadow-xs'
-                    : 'text-muted-theme hover:text-[var(--text-primary)]'
-                }`}
-              >
-                {pod.id === 'waveform' ? 'Waveform' : pod.id === 'vergecast' ? 'Vergecast' : 'Gurman'}
-              </button>
-            ))}
+          <div
+            className="grid grid-cols-3 gap-1 rounded-full bg-muted-theme p-1"
+            role="tablist"
+            aria-label="Podcast selection"
+          >
+            {PODCASTS.map((pod, idx) => {
+              const active = idx === activePodcastIdx;
+              return (
+                <button
+                  key={pod.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    playTone(soundEnabled, 500 + idx * 50, 0.05);
+                    setActivePodcastIdx(idx);
+                  }}
+                  className={`tactile-press relative min-h-[34px] truncate rounded-full px-2 py-1 text-[11px] font-medium transition-colors ${
+                    active ? 'text-[var(--text-primary)]' : 'text-muted-theme hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="podcast-pill"
+                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      className="bento-elevated absolute inset-0 rounded-full shadow-xs"
+                    />
+                  )}
+                  <span className="relative z-10">
+                    {pod.id === 'waveform' ? 'Waveform' : pod.id === 'vergecast' ? 'Vergecast' : 'Gurman'}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </BentoCard>
 
@@ -184,76 +223,109 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
               )}
               {shelfTab === 'books' ? 'BOOKWORM SHELF' : 'CREATOR LAB'}
             </span>
-            <div className="flex rounded-full bg-muted-theme p-1 font-mono text-[10px]">
-              <button
-                type="button"
-                onClick={() => setShelfTab('books')}
-                className={`rounded-full px-2.5 py-1 ${shelfTab === 'books' ? 'bento-elevated font-semibold shadow-xs' : 'text-muted-theme'}`}
-              >
-                Books
-              </button>
-              <button
-                type="button"
-                onClick={() => setShelfTab('ventures')}
-                className={`rounded-full px-2.5 py-1 ${shelfTab === 'ventures' ? 'bento-elevated font-semibold shadow-xs' : 'text-muted-theme'}`}
-              >
-                Ventures
-              </button>
+            <div
+              className="flex rounded-full bg-muted-theme p-1 font-mono text-[10px]"
+              role="tablist"
+              aria-label="Books and creator ventures"
+            >
+              {(['books', 'ventures'] as const).map((tab) => {
+                const active = shelfTab === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      playTone(soundEnabled, 530, 0.045);
+                      setShelfTab(tab);
+                    }}
+                    className={`tactile-press relative rounded-full px-2.5 py-1 transition-colors ${
+                      active ? 'font-semibold text-[var(--text-primary)]' : 'text-muted-theme'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="shelf-pill"
+                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                        className="bento-elevated absolute inset-0 rounded-full shadow-xs"
+                      />
+                    )}
+                    <span className="relative z-10 capitalize">{tab}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {shelfTab === 'books' ? (
-            <>
-              <div className="bento-elevated flex h-28 items-end justify-center gap-2 rounded-2xl p-2.5">
-                {BOOK_SHELF.map((book) => {
-                  const active = book.id === selectedBookId;
-                  return (
-                    <motion.button
-                      key={book.id}
-                      type="button"
-                      onClick={() => {
-                        playTone(soundEnabled, 580, 0.05, 'triangle');
-                        setSelectedBookId(book.id);
-                      }}
-                      animate={{ y: active ? -8 : 0, rotate: active ? -2 : 0 }}
-                      whileHover={{ y: -4 }}
-                      aria-label={`Inspect reading topic ${book.title}`}
-                      className={`flex h-22 w-11 flex-col items-center justify-center rounded-lg px-1 shadow-xs ${book.spineColor} ${book.textColor}`}
-                    >
-                      <span className="line-clamp-1 [writing-mode:vertical-rl] rotate-180 font-mono text-[10px] font-semibold">
-                        {book.title}
-                      </span>
-                    </motion.button>
-                  );
-                })}
-              </div>
-
-              <div className="bento-elevated rounded-2xl p-3.5">
-                <div className="font-display text-sm font-semibold">{currentBook.title}</div>
-                <p className="mt-1 text-xs leading-relaxed text-muted-theme">{currentBook.note}</p>
-                <a
-                  href={bookRecHref}
-                  className="mt-2 inline-flex font-mono text-[11px] font-medium text-[#0071e3] hover:underline dark:text-[#2997ff]"
-                >
-                  Recommend a book →
-                </a>
-              </div>
-            </>
-          ) : (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
-              {CREATOR_VENTURES.map((v) => (
-                <div key={v.id} className={`rounded-2xl border p-3 ${v.accent}`}>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-display text-xs font-semibold sm:text-sm">{v.name}</span>
-                    <span className="rounded-full bg-muted-theme px-2 py-0.5 font-mono text-[10px] text-muted-theme">
-                      {v.badge}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-[11px] text-muted-theme">{v.summary}</p>
+          <motion.div
+            key={shelfTab}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+            className="flex flex-col gap-4"
+          >
+            {shelfTab === 'books' ? (
+              <>
+                <div className="bento-elevated flex h-28 items-end justify-center gap-2 rounded-2xl p-2.5">
+                  {BOOK_SHELF.map((book) => {
+                    const active = book.id === selectedBookId;
+                    return (
+                      <motion.button
+                        key={book.id}
+                        type="button"
+                        onClick={() => {
+                          playTone(soundEnabled, 580, 0.05, 'triangle');
+                          setSelectedBookId(book.id);
+                        }}
+                        animate={{ y: active ? -8 : 0, rotate: active ? -2 : 0 }}
+                        whileHover={{ y: -5 }}
+                        whileTap={{ scale: 0.96 }}
+                        transition={{ type: 'spring', stiffness: 380, damping: 24 }}
+                        aria-label={`Inspect reading topic ${book.title}`}
+                        className={`flex h-22 w-11 flex-col items-center justify-center rounded-lg px-1 shadow-xs ${book.spineColor} ${book.textColor}`}
+                      >
+                        <span className="line-clamp-1 [writing-mode:vertical-rl] rotate-180 font-mono text-[10px] font-semibold">
+                          {book.title}
+                        </span>
+                      </motion.button>
+                    );
+                  })}
                 </div>
-              ))}
-            </div>
-          )}
+
+                <motion.div
+                  key={currentBook.id}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.18, ease: SMOOTH_EASE }}
+                  className="bento-elevated rounded-2xl p-3.5"
+                >
+                  <div className="font-display text-sm font-semibold">{currentBook.title}</div>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-theme">{currentBook.note}</p>
+                  <a
+                    href={bookRecHref}
+                    className="mt-2 inline-flex font-mono text-[11px] font-medium text-[#0071e3] hover:underline dark:text-[#2997ff]"
+                  >
+                    Recommend a book →
+                  </a>
+                </motion.div>
+              </>
+            ) : (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+                {CREATOR_VENTURES.map((v) => (
+                  <div key={v.id} className={`rounded-2xl border p-3 ${v.accent}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-xs font-semibold sm:text-sm">{v.name}</span>
+                      <span className="rounded-full bg-muted-theme px-2 py-0.5 font-mono text-[10px] text-muted-theme">
+                        {v.badge}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-muted-theme">{v.summary}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </motion.div>
         </BentoCard>
       </div>
     </section>
