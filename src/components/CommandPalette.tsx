@@ -192,15 +192,15 @@ export function CommandPalette({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.18, ease: SMOOTH_EASE }}
+          transition={{ duration: 0.14, ease: SMOOTH_EASE }}
           onClick={handleClose}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 px-4 pt-16 backdrop-blur-md sm:pt-20"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/48 px-4 pt-16 backdrop-blur-sm sm:pt-20"
         >
           <motion.div
-            initial={{ scale: 0.96, y: -10, opacity: 0 }}
+            initial={{ scale: 0.96, y: -8, opacity: 0 }}
             animate={{ scale: 1, y: 0, opacity: 1 }}
-            exit={{ scale: 0.96, y: -8, opacity: 0 }}
-            transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+            exit={{ scale: 0.97, y: -6, opacity: 0 }}
+            transition={{ duration: 0.16, ease: SMOOTH_EASE }}
             onClick={(e) => e.stopPropagation()}
             className="bento-elevated w-full max-w-lg overflow-hidden rounded-[26px] shadow-2xl"
           >

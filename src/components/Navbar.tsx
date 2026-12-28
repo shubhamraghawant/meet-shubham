@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
 import { Command, Compass, Gamepad2, Home, Layers, Mail, Moon, Sun, Volume2, VolumeX } from 'lucide-react';
 import { PROFILE } from '../data/profile';
@@ -43,7 +43,9 @@ const MOBILE_DOCK: { label: string; href: string; id: SectionId; icon: typeof Ho
   { label: 'Hi', href: '#connect', id: 'connect', icon: Mail },
 ];
 
-export function Navbar({
+const PILL_SPRING = { type: 'spring' as const, stiffness: 580, damping: 38, mass: 0.65 };
+
+export const Navbar = memo(function Navbar({
   theme,
   onToggleTheme,
   soundEnabled,
@@ -55,8 +57,8 @@ export function Navbar({
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 260,
-    damping: 32,
+    stiffness: 340,
+    damping: 36,
     restDelta: 0.001,
   });
 
@@ -84,12 +86,12 @@ export function Navbar({
           }
         }
         if (bestRatio > 0) {
-          setActiveSection(bestId);
+          setActiveSection((prev) => (prev === bestId ? prev : bestId));
         }
       },
       {
         rootMargin: '-18% 0px -48% 0px',
-        threshold: [0, 0.15, 0.35, 0.6, 0.85],
+        threshold: [0, 0.2, 0.5, 0.85],
       },
     );
 
@@ -105,7 +107,7 @@ export function Navbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-theme bg-[var(--bg-canvas)]/78 backdrop-blur-xl backdrop-saturate-150">
+      <header className="glass-nav sticky top-0 z-40 border-b border-theme">
         <nav
           aria-label="Primary navigation"
           className="mx-auto flex h-13 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6"
@@ -134,7 +136,7 @@ export function Navbar({
             </div>
           </a>
 
-          <div className="hidden items-center gap-1 rounded-full bg-muted-theme/70 p-1 lg:flex">
+          <div className="hidden items-center gap-0.5 rounded-full bg-muted-theme/80 p-1 lg:flex">
             {DESKTOP_LINKS.map((item) => {
               const active = activeSection === item.id;
               return (
@@ -142,14 +144,14 @@ export function Navbar({
                   key={item.href}
                   href={item.href}
                   aria-current={active ? 'location' : undefined}
-                  className={`relative rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                  className={`relative rounded-full px-3 py-1 text-xs font-medium transition-colors duration-150 ${
                     active ? 'text-[var(--text-primary)]' : 'text-muted-theme hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="nav-active-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      transition={PILL_SPRING}
                       className="bento-elevated absolute inset-0 rounded-full shadow-xs"
                     />
                   )}
@@ -201,18 +203,18 @@ export function Navbar({
           </div>
         </nav>
 
-        {/* Subtle GPU-composited scroll progress hairline */}
+        {/* GPU-composited hairline scroll progress bar */}
         <motion.div
           aria-hidden="true"
           style={{ scaleX: smoothProgress, transformOrigin: '0% 50%' }}
-          className="pointer-events-none h-[1.5px] w-full bg-gradient-to-r from-[#0071e3] via-sky-400 to-emerald-400 opacity-70"
+          className="pointer-events-none h-[1.5px] w-full bg-gradient-to-r from-[#0071e3] via-sky-400 to-emerald-400 opacity-75"
         />
       </header>
 
       {/* Mobile & Tablet Frosted Glass Dock */}
       <nav
         aria-label="Mobile quick navigation"
-        className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-theme bg-[var(--bg-elevated)]/88 px-2 py-1.5 shadow-xl backdrop-blur-xl backdrop-saturate-150 lg:hidden"
+        className="glass-dock fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex items-center gap-0.5 rounded-full border border-theme px-2 py-1.5 shadow-xl lg:hidden"
       >
         {MOBILE_DOCK.map((item) => {
           const Icon = item.icon;
@@ -222,14 +224,14 @@ export function Navbar({
               key={item.href}
               href={item.href}
               aria-current={active ? 'location' : undefined}
-              className={`tactile-press relative flex min-w-[54px] flex-col items-center justify-center gap-0.5 rounded-full px-2.5 py-1 text-[10px] font-medium transition-colors ${
+              className={`tactile-press relative flex min-w-[54px] flex-col items-center justify-center gap-0.5 rounded-full px-2.5 py-1 text-[10px] font-medium transition-colors duration-150 ${
                 active ? 'text-[#0071e3] dark:text-[#2997ff]' : 'text-muted-theme hover:text-[var(--text-primary)]'
               }`}
             >
               {active && (
                 <motion.span
                   layoutId="dock-active-pill"
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  transition={PILL_SPRING}
                   className="absolute inset-0 rounded-full bg-muted-theme"
                 />
               )}
@@ -241,4 +243,4 @@ export function Navbar({
       </nav>
     </>
   );
-}
+});

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
 import { ArrowUpRight, MapPin, RotateCcw, Sparkles } from 'lucide-react';
 import { PLAYFUL_STICKERS, PROFILE } from '../data/profile';
@@ -12,9 +12,9 @@ interface HeroSectionProps {
   onNotify: (message: string) => void;
 }
 
-const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const SNAPPY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
+export const HeroSection = memo(function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
   const [noteIndex, setNoteIndex] = useState(0);
   const [highFives, setHighFives] = useState(0);
   const [stickerEpoch, setStickerEpoch] = useState(0);
@@ -25,8 +25,8 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
   // GPU-composited spring motion values eliminate per-pixel React re-renders during mouse movement.
   const rawEyeX = useMotionValue(0);
   const rawEyeY = useMotionValue(0);
-  const eyeX = useSpring(rawEyeX, { stiffness: 320, damping: 24, mass: 0.4 });
-  const eyeY = useSpring(rawEyeY, { stiffness: 320, damping: 24, mass: 0.4 });
+  const eyeX = useSpring(rawEyeX, { stiffness: 360, damping: 26, mass: 0.35 });
+  const eyeY = useSpring(rawEyeY, { stiffness: 360, damping: 26, mass: 0.35 });
 
   useEffect(() => {
     const canTrackPointer =
@@ -95,8 +95,8 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
 
   return (
     <div id="top" className="grid scroll-mt-24 grid-cols-1 gap-5 md:grid-cols-12">
-      {/* Main Identity & Interactive Motto Card */}
-      <BentoCard className="relative flex flex-col justify-between gap-6 overflow-hidden md:col-span-7" tactile={false}>
+      {/* Main Identity & Interactive Motto Card — renders immediately for zero FCP lag */}
+      <BentoCard immediate className="flex flex-col justify-between gap-6 md:col-span-7" tactile={false}>
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
@@ -113,7 +113,7 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
           </div>
 
           <div className="space-y-2.5">
-            <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.4rem]">
+            <h1 className="font-display text-4xl font-semibold leading-[1.04] tracking-tight sm:text-5xl lg:text-[3.5rem]">
               {PROFILE.name}.
             </h1>
             <p className="text-lg font-medium tracking-tight text-muted-theme sm:text-xl">
@@ -131,7 +131,7 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
                 type="button"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.96 }}
-                transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+                transition={{ type: 'spring', stiffness: 560, damping: 32 }}
                 onClick={triggerMottoBoost}
                 className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-3.5 py-1.5 font-display text-xs font-semibold tracking-wide text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
               >
@@ -146,10 +146,10 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
               <AnimatePresence mode="wait" initial={false}>
                 <motion.p
                   key={noteIndex}
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -5 }}
-                  transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+                  exit={{ opacity: 0, y: -3 }}
+                  transition={{ duration: 0.16, ease: SNAPPY_EASE }}
                   className="text-xs leading-relaxed text-muted-theme sm:text-sm"
                 >
                   {PROFILE.builderNotes[noteIndex]}
@@ -181,17 +181,17 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
 
             <div
               ref={trayRef}
-              className="flex min-h-13 flex-wrap items-center gap-2 overflow-hidden rounded-2xl border border-theme bg-[var(--bg-canvas)]/60 p-2.5"
+              className="flex min-h-13 flex-wrap items-center gap-2 overflow-hidden rounded-2xl border border-theme bg-[var(--bg-canvas)]/65 p-2.5"
             >
               {PLAYFUL_STICKERS.map((sticker, index) => (
                 <motion.div
                   key={`${sticker.id}-${stickerEpoch}`}
-                  initial={stickerEpoch > 0 ? { scale: 0.88, opacity: 0.65 } : false}
+                  initial={stickerEpoch > 0 ? { scale: 0.9, opacity: 0.7 } : false}
                   animate={{ scale: 1, opacity: 1 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 26, delay: stickerEpoch > 0 ? index * 0.03 : 0 }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 30, delay: stickerEpoch > 0 ? index * 0.02 : 0 }}
                   drag
                   dragConstraints={trayRef}
-                  dragElastic={0.22}
+                  dragElastic={0.18}
                   dragMomentum={false}
                   whileDrag={{ scale: 1.07, zIndex: 20 }}
                   onDragStart={() => playTone(soundEnabled, 440 + index * 40, 0.05)}
@@ -207,7 +207,7 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
           <div className="flex flex-wrap items-center gap-2.5">
             <a
               href="#projects"
-              className="tactile-press inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#0071e3] px-5 py-2 text-xs font-medium text-white hover:bg-[#0077ed] sm:text-sm"
+              className="tactile-press inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#0071e3] px-5 py-2 text-xs font-medium text-white shadow-sm hover:bg-[#0077ed] sm:text-sm"
             >
               <span>Explore Work</span>
               <ArrowUpRight className="h-4 w-4" />
@@ -222,8 +222,8 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
         </div>
       </BentoCard>
 
-      {/* Clean Editorial Photo Card + Minimal Corner Bento-Bot */}
-      <BentoCard className="flex flex-col justify-between gap-3 md:col-span-5" delay={0.05}>
+      {/* Clean Editorial Photo Card + Minimal Corner Bento-Bot — immediate paint */}
+      <BentoCard immediate className="flex flex-col justify-between gap-3 md:col-span-5">
         <div className="group relative overflow-hidden rounded-2xl bg-[var(--bg-elevated)]">
           <picture className="block">
             <source srcSet={PROFILE.heroPhotoWebpUrl} type="image/webp" />
@@ -234,11 +234,11 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
               height={958}
               decoding="async"
               fetchPriority="high"
-              className="aspect-[4/4.15] w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+              className="aspect-[4/4.15] w-full object-cover object-top transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.025]"
             />
           </picture>
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/68 via-black/22 to-transparent" />
 
           <div className="absolute bottom-3.5 left-4 right-20 text-white">
             <div className="font-mono text-[10px] uppercase tracking-wider opacity-80">
@@ -255,11 +255,11 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
             type="button"
             whileHover={{ scale: 1.07 }}
             whileTap={{ scale: 0.9 }}
-            transition={{ type: 'spring', stiffness: 450, damping: 24 }}
+            transition={{ type: 'spring', stiffness: 560, damping: 28 }}
             onClick={triggerHighFive}
             aria-label="Give Bento-Bot a high-five"
             title={`Bento-Bot high-fives: ${highFives}`}
-            className="absolute bottom-3.5 right-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/25 bg-zinc-900/85 shadow-lg backdrop-blur-md"
+            className="absolute bottom-3.5 right-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/25 bg-zinc-900/86 shadow-lg backdrop-blur-sm"
           >
             <svg viewBox="0 0 80 80" className="h-9 w-9" aria-hidden="true">
               <rect x="14" y="18" width="52" height="44" rx="14" fill="#27272A" />
@@ -292,4 +292,4 @@ export function HeroSection({ soundEnabled, onNotify }: HeroSectionProps) {
       </BentoCard>
     </div>
   );
-}
+});

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Check, Copy, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { PROFILE, SOCIAL_CHANNELS, type SocialChannel } from '../data/profile';
 import { sanitizeContactHref } from '../utils/security';
@@ -42,7 +42,7 @@ function renderSocialIcon(id: SocialChannel['id']) {
 
 const TOPICS = ['SSE / AI Role', 'Tech & Gadgets', 'Collab', 'Book Swap'] as const;
 
-export function ConnectSection({ soundEnabled, onNotify }: ConnectSectionProps) {
+export const ConnectSection = memo(function ConnectSection({ soundEnabled, onNotify }: ConnectSectionProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [topic, setTopic] = useState<(typeof TOPICS)[number]>(TOPICS[0]);
   const [message, setMessage] = useState('');
@@ -209,7 +209,7 @@ export function ConnectSection({ soundEnabled, onNotify }: ConnectSectionProps) 
         </BentoCard>
 
         {/* Quick Ping Composer */}
-        <BentoCard className="flex flex-col justify-between gap-4 lg:col-span-6" delay={0.05}>
+        <BentoCard className="flex flex-col justify-between gap-4 lg:col-span-6" delay={0.03}>
           <div className="space-y-1.5">
             <span className="font-mono text-[11px] font-medium uppercase text-[#0071e3] dark:text-[#2997ff]">
               Instant Ping
@@ -275,4 +275,4 @@ export function ConnectSection({ soundEnabled, onNotify }: ConnectSectionProps) 
       </div>
     </section>
   );
-}
+});

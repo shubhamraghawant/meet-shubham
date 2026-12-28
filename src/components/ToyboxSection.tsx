@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Activity,
@@ -29,7 +29,7 @@ interface EventPacket {
   id: number;
   amount: number;
   flagged: boolean;
-  stage: 0 | 1 | 2;
+  row: number;
 }
 
 interface TerminalLine {
@@ -56,12 +56,221 @@ const FOCUS_PRESETS = [
 ] as const;
 
 const BREATHE_PHASES = ['Inhale', 'Hold', 'Exhale', 'Rest'] as const;
-const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const SNAPPY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const PILL_SPRING = { type: 'spring' as const, stiffness: 580, damping: 38, mass: 0.65 };
 
-export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
+const RING_RADIUS = 52;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+const FocusPod = memo(function FocusPod({
+  soundEnabled,
+  onNotify,
+}: {
+  soundEnabled: boolean;
+  onNotify: (message: string) => void;
+}) {
+  const [timerMode, setTimerMode] = useState<'sprint' | 'breathe'>('sprint');
+  const [presetIdx, setPresetIdx] = useState(1);
+  const [secondsLeft, setSecondsLeft] = useState<number>(FOCUS_PRESETS[1].seconds);
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [breatheTick, setBreatheTick] = useState(0);
+  const endAtRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!timerRunning || endAtRef.current === null) return;
+    const target = endAtRef.current;
+    const id = window.setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((target - Date.now()) / 1000));
+      setSecondsLeft(remaining);
+      if (remaining === 0) {
+        window.clearInterval(id);
+        endAtRef.current = null;
+        setTimerRunning(false);
+        playSparkChime(soundEnabled);
+        onNotify('Focus sprint complete!');
+      }
+    }, 250);
+    return () => window.clearInterval(id);
+  }, [timerRunning, soundEnabled, onNotify]);
+
+  useEffect(() => {
+    if (timerMode !== 'breathe') return;
+    const id = window.setInterval(() => {
+      setBreatheTick((t) => (t + 1) % 16);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [timerMode]);
+
+  const totalSeconds = FOCUS_PRESETS[presetIdx].seconds;
+  const progress = totalSeconds > 0 ? (totalSeconds - secondsLeft) / totalSeconds : 0;
+  const dashOffset = RING_CIRCUMFERENCE * (1 - progress);
+  const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+  const secs = String(secondsLeft % 60).padStart(2, '0');
+  const breathePhase = BREATHE_PHASES[Math.floor(breatheTick / 4)];
+  const breatheCount = (breatheTick % 4) + 1;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <Timer className="h-4 w-4 text-[#0071e3] dark:text-[#2997ff]" />
+          <h3 className="font-display text-lg font-semibold">Productivity Pod</h3>
+        </div>
+        <div className="flex rounded-full bg-muted-theme p-1 font-mono text-[11px]">
+          {(['sprint', 'breathe'] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => {
+                playTone(soundEnabled, 520, 0.04);
+                setTimerMode(mode);
+                if (mode === 'breathe') setBreatheTick(0);
+              }}
+              className={`relative rounded-full px-3 py-1 transition-colors duration-150 ${
+                timerMode === mode ? 'font-semibold text-[var(--text-primary)]' : 'text-muted-theme'
+              }`}
+            >
+              {timerMode === mode && (
+                <motion.span
+                  layoutId="focus-mode-pill"
+                  transition={PILL_SPRING}
+                  className="bento-elevated absolute inset-0 rounded-full shadow-xs"
+                />
+              )}
+              <span className="relative z-10 capitalize">{mode}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <motion.div
+        key={timerMode}
+        initial={{ opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.16, ease: SNAPPY_EASE }}
+      >
+        {timerMode === 'sprint' ? (
+          <div className="bento-elevated flex flex-col items-center gap-3.5 rounded-2xl p-5">
+            {/* Apple Watch–inspired radial SVG progress ring */}
+            <div className="relative flex h-32 w-32 items-center justify-center">
+              <svg viewBox="0 0 120 120" className="h-32 w-32 -rotate-90" aria-hidden="true">
+                <circle
+                  cx="60"
+                  cy="60"
+                  r={RING_RADIUS}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="6"
+                  className="text-black/8 dark:text-white/10"
+                />
+                <circle
+                  cx="60"
+                  cy="60"
+                  r={RING_RADIUS}
+                  fill="none"
+                  stroke="url(#focus-ring-grad)"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeDasharray={RING_CIRCUMFERENCE}
+                  strokeDashoffset={dashOffset}
+                  style={{ transition: 'stroke-dashoffset 0.25s linear' }}
+                />
+                <defs>
+                  <linearGradient id="focus-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#0071e3" />
+                    <stop offset="100%" stopColor="#34c759" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="font-mono text-2xl font-semibold tabular-nums tracking-tight">
+                  {mins}:{secs}
+                </span>
+                <span className="font-mono text-[9px] uppercase tracking-wider text-muted-theme">
+                  {timerRunning ? 'Focusing' : secondsLeft === 0 ? 'Done' : 'Ready'}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {FOCUS_PRESETS.map((preset, idx) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => {
+                    playTone(soundEnabled, 500 + idx * 30, 0.04);
+                    endAtRef.current = null;
+                    setTimerRunning(false);
+                    setPresetIdx(idx);
+                    setSecondsLeft(preset.seconds);
+                  }}
+                  className={`tactile-press min-h-[32px] rounded-full px-3 py-1 font-mono text-xs ${
+                    presetIdx === idx
+                      ? 'bg-[#0071e3] font-medium text-white'
+                      : 'bg-muted-theme text-muted-theme hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  playTone(soundEnabled, 560, 0.06);
+                  if (timerRunning) {
+                    endAtRef.current = null;
+                    setTimerRunning(false);
+                    return;
+                  }
+                  const nextSeconds = secondsLeft === 0 ? FOCUS_PRESETS[presetIdx].seconds : secondsLeft;
+                  if (secondsLeft === 0) setSecondsLeft(nextSeconds);
+                  endAtRef.current = Date.now() + nextSeconds * 1000;
+                  setTimerRunning(true);
+                }}
+                className="tactile-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-zinc-900 px-5 py-1.5 text-xs font-medium text-white dark:bg-white dark:text-zinc-950"
+              >
+                {timerRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                {timerRunning ? 'Pause' : 'Start Flow'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  endAtRef.current = null;
+                  setTimerRunning(false);
+                  setSecondsLeft(FOCUS_PRESETS[presetIdx].seconds);
+                }}
+                className="tactile-press min-h-[38px] rounded-full border border-theme px-4 py-1.5 text-xs font-medium text-muted-theme hover:text-[var(--text-primary)]"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="bento-elevated flex flex-col items-center justify-center gap-3 rounded-2xl p-6">
+            <motion.div
+              animate={{ scale: [0.82, 1.15, 1.15, 0.82, 0.82] }}
+              transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+              className="flex h-24 w-24 flex-col items-center justify-center rounded-full bg-gradient-to-br from-sky-400/85 to-emerald-400/85 text-zinc-950 shadow-sm will-change-transform"
+            >
+              <span className="text-xs font-semibold">{breathePhase}</span>
+              <span className="font-mono text-[11px] tabular-nums opacity-80">{breatheCount}/4</span>
+            </motion.div>
+            <p className="font-mono text-xs text-muted-theme">
+              Inhale 4s · Hold 4s · Exhale 4s · Rest 4s
+            </p>
+          </div>
+        )}
+      </motion.div>
+    </div>
+  );
+});
+
+export const ToyboxSection = memo(function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
   const [activeToy, setActiveToy] = useState<ActiveToy>('kafka');
 
-  // 1. Kafka Event Simulator (with proper timeout cleanup on unmount)
+  // 1. Kafka Event Simulator (continuous GPU glide across conduit track, zero layout measurement)
   const [packets, setPackets] = useState<EventPacket[]>([]);
   const [processedCount, setProcessedCount] = useState(1284);
   const [fraudBlocked, setFraudBlocked] = useState(19);
@@ -91,25 +300,20 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
       scheduleTimer(() => {
         const id = packetSeq.current++;
         const flagged = forceFlag || amount >= 5000 || (count >= 4 && i >= 3);
+        const row = (id - 1) % 2;
         playPacketTick(soundEnabled, flagged);
-        setPackets((prev) => [...prev.slice(-4), { id, amount, flagged, stage: 0 }]);
+        setPackets((prev) => [...prev.slice(-6), { id, amount, flagged, row }]);
 
-        scheduleTimer(() => {
-          setPackets((prev) => prev.map((p) => (p.id === id ? { ...p, stage: 1 } : p)));
-        }, 320);
-        scheduleTimer(() => {
-          setPackets((prev) => prev.map((p) => (p.id === id ? { ...p, stage: 2 } : p)));
-        }, 720);
         scheduleTimer(() => {
           setProcessedCount((n) => n + 1);
           if (flagged) setFraudBlocked((n) => n + 1);
           setPackets((prev) => prev.filter((p) => p.id !== id));
-        }, 1220);
-      }, i * 160);
+        }, 1250);
+      }, i * 140);
     }
   };
 
-  // 2. Interactive Terminal (with auto-scroll & command history)
+  // 2. Interactive Terminal (auto-scroll & command history)
   const [termInput, setTermInput] = useState('');
   const [termLines, setTermLines] = useState<TerminalLine[]>([
     {
@@ -192,48 +396,9 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
     }
   };
 
-  // 4. Focus Sprint + Breathing (drift-free timestamp timer, StrictMode safe)
-  const [timerMode, setTimerMode] = useState<'sprint' | 'breathe'>('sprint');
-  const [presetIdx, setPresetIdx] = useState(1);
-  const [secondsLeft, setSecondsLeft] = useState<number>(FOCUS_PRESETS[1].seconds);
-  const [timerRunning, setTimerRunning] = useState(false);
-  const [breatheTick, setBreatheTick] = useState(0);
-  const endAtRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (!timerRunning || endAtRef.current === null) return;
-    const target = endAtRef.current;
-    const id = window.setInterval(() => {
-      const remaining = Math.max(0, Math.ceil((target - Date.now()) / 1000));
-      setSecondsLeft(remaining);
-      if (remaining === 0) {
-        window.clearInterval(id);
-        endAtRef.current = null;
-        setTimerRunning(false);
-        playSparkChime(soundEnabled);
-        onNotify('Focus sprint complete!');
-      }
-    }, 250);
-    return () => window.clearInterval(id);
-  }, [timerRunning, soundEnabled, onNotify]);
-
-  useEffect(() => {
-    if (activeToy !== 'focus' || timerMode !== 'breathe') return;
-    const id = window.setInterval(() => {
-      setBreatheTick((t) => (t + 1) % 16);
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [activeToy, timerMode]);
-
-  const breathePhase = BREATHE_PHASES[Math.floor(breatheTick / 4)];
-  const breatheCount = (breatheTick % 4) + 1;
-
   // 5. 1000+ Why Flipper
   const [whyIdx, setWhyIdx] = useState(0);
   const currentWhy = CURIOSITY_WHYS[whyIdx];
-
-  const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
-  const secs = String(secondsLeft % 60).padStart(2, '0');
 
   return (
     <section id="toybox" className="scroll-mt-20 space-y-5">
@@ -271,14 +436,14 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                     playTone(soundEnabled, 520, 0.045);
                     setActiveToy(tab.id);
                   }}
-                  className={`tactile-press relative min-h-[34px] rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
+                  className={`tactile-press relative min-h-[34px] rounded-full px-3.5 py-1 text-xs font-medium transition-colors duration-150 ${
                     active ? 'text-[var(--text-primary)]' : 'text-muted-theme hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="toy-pill"
-                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      transition={PILL_SPRING}
                       className="bento-elevated absolute inset-0 rounded-full shadow-xs"
                     />
                   )}
@@ -290,9 +455,9 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
 
           <motion.div
             key={activeToy}
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.24, ease: SMOOTH_EASE }}
+            transition={{ duration: 0.16, ease: SNAPPY_EASE }}
           >
             {activeToy === 'kafka' && (
               <div className="space-y-4">
@@ -313,14 +478,24 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                 </div>
 
                 <div className="bento-elevated rounded-2xl p-4">
-                  <div className="grid grid-cols-3 gap-2 text-center font-mono text-[11px] font-medium text-muted-theme">
-                    <div className="rounded-xl bg-muted-theme px-2 py-2">1. API</div>
-                    <div className="rounded-xl bg-muted-theme px-2 py-2">2. Kafka mTLS</div>
-                    <div className="rounded-xl bg-muted-theme px-2 py-2">3. Fraud Check</div>
+                  {/* Conduit headers with subtle connecting line */}
+                  <div className="relative grid grid-cols-3 gap-2 text-center font-mono text-[11px] font-medium text-muted-theme">
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-x-[16%] top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-[#0071e3]/40 via-sky-400/50 to-emerald-500/40" />
+                    <div className="relative z-10 rounded-xl border border-theme bg-[var(--bg-card)] px-2 py-2">
+                      1. API
+                    </div>
+                    <div className="relative z-10 rounded-xl border border-theme bg-[var(--bg-card)] px-2 py-2">
+                      2. Kafka mTLS
+                    </div>
+                    <div className="relative z-10 rounded-xl border border-theme bg-[var(--bg-card)] px-2 py-2">
+                      3. Fraud Check
+                    </div>
                   </div>
 
-                  {/* Smooth horizontal glide track */}
-                  <div className="relative mt-3.5 min-h-12 overflow-hidden rounded-xl border border-dashed border-theme bg-[var(--bg-card)]/60 px-2 py-2">
+                  {/* Continuous GPU-gliding packet conduit */}
+                  <div className="relative mt-3.5 h-16 overflow-hidden rounded-xl border border-dashed border-theme bg-[var(--bg-card)]/65">
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-x-4 top-1/2 h-px -translate-y-1/2 bg-black/8 dark:bg-white/10" />
+
                     <AnimatePresence initial={false}>
                       {packets.length === 0 ? (
                         <motion.div
@@ -328,41 +503,35 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
-                          className="flex h-8 items-center justify-center font-mono text-xs text-muted-theme"
+                          transition={{ duration: 0.15 }}
+                          className="absolute inset-0 flex items-center justify-center px-3 text-center font-mono text-xs text-muted-theme"
                         >
-                          Trigger an event below to watch sliding-window checks…
+                          Trigger an event below to glide packets across Kafka…
                         </motion.div>
                       ) : (
-                        <div className="grid grid-cols-3 items-center gap-2">
-                          {([0, 1, 2] as const).map((lane) => (
-                            <div key={lane} className="flex min-h-8 flex-wrap items-center justify-center gap-1">
-                              <AnimatePresence>
-                                {packets
-                                  .filter((p) => p.stage === lane)
-                                  .map((packet) => (
-                                    <motion.span
-                                      key={packet.id}
-                                      layoutId={`kafka-packet-${packet.id}`}
-                                      initial={{ scale: 0.72, opacity: 0 }}
-                                      animate={{ scale: 1, opacity: 1 }}
-                                      exit={{ scale: 0.85, opacity: 0 }}
-                                      transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10px] font-medium text-white shadow-xs ${
-                                        packet.flagged ? 'bg-rose-500' : 'bg-emerald-600'
-                                      }`}
-                                    >
-                                      {packet.flagged ? (
-                                        <ShieldAlert className="h-3 w-3" />
-                                      ) : (
-                                        <Zap className="h-3 w-3" />
-                                      )}
-                                      ${packet.amount} {lane === 2 ? (packet.flagged ? 'BLK' : 'OK') : ''}
-                                    </motion.span>
-                                  ))}
-                              </AnimatePresence>
-                            </div>
-                          ))}
-                        </div>
+                        packets.map((packet) => (
+                          <motion.div
+                            key={packet.id}
+                            initial={{ x: '-14%', opacity: 0 }}
+                            animate={{ x: '98%', opacity: [0, 1, 1, 1, 0] }}
+                            transition={{ duration: 1.25, ease: [0.25, 0.1, 0.25, 1] }}
+                            style={{ top: packet.row === 0 ? '14%' : '54%' }}
+                            className="pointer-events-none absolute inset-x-0 flex items-center will-change-transform"
+                          >
+                            <span
+                              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium text-white shadow-sm ${
+                                packet.flagged ? 'bg-rose-500' : 'bg-emerald-600'
+                              }`}
+                            >
+                              {packet.flagged ? (
+                                <ShieldAlert className="h-3 w-3" />
+                              ) : (
+                                <Zap className="h-3 w-3" />
+                              )}
+                              ${packet.amount} {packet.flagged ? 'BLK' : 'OK'}
+                            </span>
+                          </motion.div>
+                        ))
                       )}
                     </AnimatePresence>
                   </div>
@@ -372,7 +541,7 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                   <button
                     type="button"
                     onClick={() => dispatchPayment(48, 1, false)}
-                    className="tactile-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0071e3] px-4 py-2 text-xs font-medium text-white hover:bg-[#0077ed]"
+                    className="tactile-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0071e3] px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-[#0077ed]"
                   >
                     <Send className="h-3.5 w-3.5" />
                     Send Payment ($48)
@@ -412,9 +581,9 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                     {termLines.map((line) => (
                       <motion.div
                         key={line.id}
-                        initial={{ opacity: 0, y: 4 }}
+                        initial={{ opacity: 0, y: 3 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.16, ease: SMOOTH_EASE }}
+                        transition={{ duration: 0.14, ease: SNAPPY_EASE }}
                       >
                         {line.kind === 'input' ? (
                           <span className="text-sky-400">$ {line.text}</span>
@@ -501,10 +670,10 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                         type="button"
                         whileHover={isPopped ? undefined : { scale: 1.07 }}
                         whileTap={{ scale: 0.8 }}
-                        transition={{ type: 'spring', stiffness: 480, damping: 24 }}
+                        transition={{ type: 'spring', stiffness: 560, damping: 28 }}
                         onClick={() => toggleBubble(idx)}
                         aria-label={`Bubble ${idx + 1} ${isPopped ? 'popped' : 'unpopped'}`}
-                        className={`h-11 w-11 rounded-full border transition-colors ${
+                        className={`h-11 w-11 rounded-full border transition-opacity duration-150 ${
                           isPopped
                             ? 'scale-90 border-dashed border-theme bg-muted-theme opacity-40'
                             : 'border-theme bg-gradient-to-br from-sky-200 via-indigo-200 to-emerald-200 shadow-xs dark:from-sky-500/35 dark:via-indigo-500/35 dark:to-emerald-500/35'
@@ -519,10 +688,10 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
                         scale: bloomStage === 3 ? 1.25 : bloomStage === 2 ? 1.12 : bloomStage === 1 ? 1.02 : 0.9,
                         rotate: bloomStage === 3 ? [0, -6, 6, 0] : 0,
                       }}
-                      transition={{ type: 'spring', stiffness: 320, damping: 22 }}
+                      transition={{ type: 'spring', stiffness: 360, damping: 24 }}
                     >
                       <Flower2
-                        className={`h-11 w-11 transition-colors duration-300 ${
+                        className={`h-11 w-11 transition-colors duration-200 ${
                           bloomStage === 3
                             ? 'text-rose-500'
                             : bloomStage === 2
@@ -551,129 +720,14 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
             )}
 
             {activeToy === 'focus' && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <Timer className="h-4 w-4 text-[#0071e3] dark:text-[#2997ff]" />
-                    <h3 className="font-display text-lg font-semibold">Productivity Pod</h3>
-                  </div>
-                  <div className="flex rounded-full bg-muted-theme p-1 font-mono text-[11px]">
-                    {(['sprint', 'breathe'] as const).map((mode) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        onClick={() => {
-                          playTone(soundEnabled, 520, 0.04);
-                          setTimerMode(mode);
-                          if (mode === 'breathe') setBreatheTick(0);
-                        }}
-                        className={`relative rounded-full px-3 py-1 transition-colors ${
-                          timerMode === mode ? 'font-semibold text-[var(--text-primary)]' : 'text-muted-theme'
-                        }`}
-                      >
-                        {timerMode === mode && (
-                          <motion.span
-                            layoutId="focus-mode-pill"
-                            transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                            className="bento-elevated absolute inset-0 rounded-full shadow-xs"
-                          />
-                        )}
-                        <span className="relative z-10 capitalize">{mode}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <motion.div
-                  key={timerMode}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2, ease: SMOOTH_EASE }}
-                >
-                  {timerMode === 'sprint' ? (
-                    <div className="bento-elevated flex flex-col items-center gap-3.5 rounded-2xl p-5">
-                      <div className="font-mono text-4xl font-semibold tabular-nums tracking-tight">
-                        {mins}:{secs}
-                      </div>
-                      <div className="flex flex-wrap justify-center gap-1.5">
-                        {FOCUS_PRESETS.map((preset, idx) => (
-                          <button
-                            key={preset.label}
-                            type="button"
-                            onClick={() => {
-                              playTone(soundEnabled, 500 + idx * 30, 0.04);
-                              endAtRef.current = null;
-                              setTimerRunning(false);
-                              setPresetIdx(idx);
-                              setSecondsLeft(preset.seconds);
-                            }}
-                            className={`tactile-press min-h-[32px] rounded-full px-3 py-1 font-mono text-xs ${
-                              presetIdx === idx
-                                ? 'bg-[#0071e3] font-medium text-white'
-                                : 'bg-muted-theme text-muted-theme hover:text-[var(--text-primary)]'
-                            }`}
-                          >
-                            {preset.label}
-                          </button>
-                        ))}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            playTone(soundEnabled, 560, 0.06);
-                            if (timerRunning) {
-                              endAtRef.current = null;
-                              setTimerRunning(false);
-                              return;
-                            }
-                            const nextSeconds = secondsLeft === 0 ? FOCUS_PRESETS[presetIdx].seconds : secondsLeft;
-                            if (secondsLeft === 0) setSecondsLeft(nextSeconds);
-                            endAtRef.current = Date.now() + nextSeconds * 1000;
-                            setTimerRunning(true);
-                          }}
-                          className="tactile-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-zinc-900 px-5 py-1.5 text-xs font-medium text-white dark:bg-white dark:text-zinc-950"
-                        >
-                          {timerRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                          {timerRunning ? 'Pause' : 'Start Flow'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            endAtRef.current = null;
-                            setTimerRunning(false);
-                            setSecondsLeft(FOCUS_PRESETS[presetIdx].seconds);
-                          }}
-                          className="tactile-press min-h-[38px] rounded-full border border-theme px-4 py-1.5 text-xs font-medium text-muted-theme hover:text-[var(--text-primary)]"
-                        >
-                          Reset
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="bento-elevated flex flex-col items-center justify-center gap-3 rounded-2xl p-6">
-                      <motion.div
-                        animate={{ scale: [0.82, 1.15, 1.15, 0.82, 0.82] }}
-                        transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-                        className="flex h-24 w-24 flex-col items-center justify-center rounded-full bg-gradient-to-br from-sky-400/80 to-emerald-400/80 text-zinc-950 shadow-sm"
-                      >
-                        <span className="text-xs font-semibold">{breathePhase}</span>
-                        <span className="font-mono text-[11px] tabular-nums opacity-80">{breatheCount}/4</span>
-                      </motion.div>
-                      <p className="font-mono text-xs text-muted-theme">
-                        Inhale 4s · Hold 4s · Exhale 4s · Rest 4s
-                      </p>
-                    </div>
-                  )}
-                </motion.div>
-              </div>
+              <FocusPod soundEnabled={soundEnabled} onNotify={onNotify} />
             )}
           </motion.div>
         </BentoCard>
 
         {/* Compact Side Bento Stack */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
-          <BentoCard className="flex flex-col justify-between gap-3" delay={0.05}>
+          <BentoCard className="flex flex-col justify-between gap-3" delay={0.03}>
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-muted-theme">
                 <Dumbbell className="h-3.5 w-3.5 text-emerald-500" />
@@ -701,7 +755,7 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
             </div>
           </BentoCard>
 
-          <BentoCard className="flex flex-col justify-between gap-2.5" delay={0.08}>
+          <BentoCard className="flex flex-col justify-between gap-2.5" delay={0.05}>
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#0071e3] dark:text-[#2997ff]">
                 <HelpCircle className="h-3.5 w-3.5" />
@@ -722,10 +776,10 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={whyIdx}
-                initial={{ opacity: 0, y: 6 }}
+                initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -5 }}
-                transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                exit={{ opacity: 0, y: -3 }}
+                transition={{ duration: 0.15, ease: SNAPPY_EASE }}
                 className="space-y-1.5"
               >
                 <div className="font-display text-sm font-semibold leading-snug">{currentWhy.question}</div>
@@ -737,4 +791,4 @@ export function ToyboxSection({ soundEnabled, onNotify }: ToyboxSectionProps) {
       </div>
     </section>
   );
-}
+});

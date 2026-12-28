@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
@@ -33,11 +33,13 @@ const CATEGORIES = [
   { id: 'creative', label: 'Native & 3D' },
 ] as const;
 
-const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const SNAPPY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const PILL_SPRING = { type: 'spring' as const, stiffness: 580, damping: 38, mass: 0.65 };
 
-export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) {
+export const ProjectsSection = memo(function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) {
   const [activeCat, setActiveCat] = useState<(typeof CATEGORIES)[number]['id']>('all');
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
   const [showAll, setShowAll] = useState(false);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
@@ -90,7 +92,7 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
   }, [github]);
 
   const filteredProjects = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     return mergedProjects.filter((project) => {
       const catOk = activeCat === 'all' || project.category === activeCat;
       if (!catOk) return false;
@@ -102,9 +104,9 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
         project.stack.some((s) => s.toLowerCase().includes(q))
       );
     });
-  }, [mergedProjects, activeCat, query]);
+  }, [mergedProjects, activeCat, deferredQuery]);
 
-  const isFiltered = activeCat !== 'all' || query.trim().length > 0;
+  const isFiltered = activeCat !== 'all' || deferredQuery.trim().length > 0;
   const visibleProjects =
     isFiltered || showAll ? filteredProjects : filteredProjects.slice(0, 6);
 
@@ -187,14 +189,14 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
                   playTone(soundEnabled, 520, 0.045);
                   setActiveCat(cat.id);
                 }}
-                className={`tactile-press relative min-h-[32px] rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
+                className={`tactile-press relative min-h-[32px] rounded-full px-3.5 py-1 text-xs font-medium transition-colors duration-150 ${
                   active ? 'text-[var(--text-primary)]' : 'text-muted-theme hover:text-[var(--text-primary)]'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="project-filter-pill"
-                    transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                    transition={PILL_SPRING}
                     className="bento-elevated absolute inset-0 rounded-full shadow-xs"
                   />
                 )}
@@ -217,7 +219,7 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
         </label>
       </div>
 
-      {/* Responsive 1 / 2 / 3 Column Project Grid */}
+      {/* Zero-FLIP high-speed responsive project grid */}
       {visibleProjects.length === 0 ? (
         <div className="bento-surface flex flex-col items-center justify-center gap-3 rounded-[28px] p-10 text-center">
           <p className="font-display text-base font-semibold">No matching projects found</p>
@@ -234,119 +236,114 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {visibleProjects.map((project, idx) => {
-              const liveRepo = repoMetaById.get(project.id);
-              const safeGithub = sanitizeExternalUrl(project.githubUrl ?? liveRepo?.url);
-              const safeLive = sanitizeExternalUrl(project.liveUrl ?? liveRepo?.homepage);
+        <motion.div
+          key={`${activeCat}-${showAll}`}
+          initial={{ opacity: 0.72, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.16, ease: SNAPPY_EASE }}
+          className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
+        >
+          {visibleProjects.map((project) => {
+            const liveRepo = repoMetaById.get(project.id);
+            const safeGithub = sanitizeExternalUrl(project.githubUrl ?? liveRepo?.url);
+            const safeLive = sanitizeExternalUrl(project.liveUrl ?? liveRepo?.homepage);
 
-              return (
-                <motion.article
-                  key={project.id}
-                  layout="position"
-                  initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{
-                    duration: 0.28,
-                    delay: Math.min(idx * 0.025, 0.12),
-                    ease: SMOOTH_EASE,
-                  }}
-                  className="bento-surface bento-tactile flex flex-col justify-between gap-4 rounded-[28px] p-5 sm:p-6"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-muted-theme px-2.5 py-0.5 font-mono text-[10px] font-medium text-muted-theme">
-                        {project.visibilityNote ? <Lock className="h-3 w-3" /> : <Code2 className="h-3 w-3" />}
-                        {project.badge}
+            return (
+              <article
+                key={project.id}
+                className="bento-surface bento-tactile flex flex-col justify-between gap-4 rounded-[28px] p-5 sm:p-6"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-muted-theme px-2.5 py-0.5 font-mono text-[10px] font-medium text-muted-theme">
+                      {project.visibilityNote ? <Lock className="h-3 w-3" /> : <Code2 className="h-3 w-3" />}
+                      {project.badge}
+                    </span>
+
+                    {liveRepo && (
+                      <div className="flex items-center gap-2 font-mono text-[11px] tabular-nums text-muted-theme">
+                        <span className="inline-flex items-center gap-0.5">
+                          <Star className="h-3 w-3 text-amber-500" />
+                          {liveRepo.stars}
+                        </span>
+                        <span className="inline-flex items-center gap-0.5">
+                          <GitFork className="h-3 w-3" />
+                          {liveRepo.forks}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className="font-display text-lg font-semibold tracking-tight">
+                      {project.name}
+                    </h3>
+                    <p className="text-[11px] text-muted-theme">{project.tagline}</p>
+                  </div>
+
+                  <p className="line-clamp-2 text-xs leading-relaxed text-muted-theme">
+                    {project.summary}
+                  </p>
+
+                  <div className="flex flex-wrap gap-1">
+                    {project.stack.slice(0, 3).map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 font-mono text-[10px] text-muted-theme"
+                      >
+                        {tech}
                       </span>
-
-                      {liveRepo && (
-                        <div className="flex items-center gap-2 font-mono text-[11px] tabular-nums text-muted-theme">
-                          <span className="inline-flex items-center gap-0.5">
-                            <Star className="h-3 w-3 text-amber-500" />
-                            {liveRepo.stars}
-                          </span>
-                          <span className="inline-flex items-center gap-0.5">
-                            <GitFork className="h-3 w-3" />
-                            {liveRepo.forks}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div>
-                      <h3 className="font-display text-lg font-semibold tracking-tight">
-                        {project.name}
-                      </h3>
-                      <p className="text-[11px] text-muted-theme">{project.tagline}</p>
-                    </div>
-
-                    <p className="line-clamp-2 text-xs leading-relaxed text-muted-theme">
-                      {project.summary}
-                    </p>
-
-                    <div className="flex flex-wrap gap-1">
-                      {project.stack.slice(0, 3).map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 font-mono text-[10px] text-muted-theme"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                      {project.stack.length > 3 && (
-                        <span className="rounded-full bg-muted-theme px-2 py-0.5 font-mono text-[10px] text-muted-theme">
-                          +{project.stack.length - 3}
-                        </span>
-                      )}
-                    </div>
+                    ))}
+                    {project.stack.length > 3 && (
+                      <span className="rounded-full bg-muted-theme px-2 py-0.5 font-mono text-[10px] text-muted-theme">
+                        +{project.stack.length - 3}
+                      </span>
+                    )}
                   </div>
+                </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-theme pt-3.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playTone(soundEnabled, 590, 0.05);
-                        setSelectedProject(project);
-                      }}
-                      className="tactile-press inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs font-medium hover:bg-[#0071e3] hover:text-white"
-                    >
-                      <Layers className="h-3.5 w-3.5" />
-                      Architecture
-                    </button>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-theme pt-3.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playTone(soundEnabled, 590, 0.05);
+                      setSelectedProject(project);
+                    }}
+                    className="tactile-press inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs font-medium hover:bg-[#0071e3] hover:text-white"
+                  >
+                    <Layers className="h-3.5 w-3.5" />
+                    Architecture
+                  </button>
 
-                    <div className="flex items-center gap-1.5">
-                      {safeLive && (
-                        <a
-                          href={safeLive}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="tactile-press inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[#0071e3] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0077ed]"
-                        >
-                          <span>Live</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
-                      {safeGithub && (
-                        <a
-                          href={safeGithub}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="tactile-press inline-flex min-h-[34px] items-center gap-1 rounded-full border border-theme px-3 py-1.5 text-xs font-medium hover:border-[var(--border-card-hover)]"
-                        >
-                          <GitHubIcon className="h-3.5 w-3.5" />
-                          <span>Repo</span>
-                        </a>
-                      )}
-                    </div>
+                  <div className="flex items-center gap-1.5">
+                    {safeLive && (
+                      <a
+                        href={safeLive}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tactile-press inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[#0071e3] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0077ed]"
+                      >
+                        <span>Live</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                    {safeGithub && (
+                      <a
+                        href={safeGithub}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tactile-press inline-flex min-h-[34px] items-center gap-1 rounded-full border border-theme px-3 py-1.5 text-xs font-medium hover:border-[var(--border-card-hover)]"
+                      >
+                        <GitHubIcon className="h-3.5 w-3.5" />
+                        <span>Repo</span>
+                      </a>
+                    )}
                   </div>
-                </motion.article>
-              );
-            })}
-          </AnimatePresence>
-        </div>
+                </div>
+              </article>
+            );
+          })}
+        </motion.div>
       )}
 
       {!isFiltered && filteredProjects.length > 6 && (
@@ -384,15 +381,15 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: SMOOTH_EASE }}
+            transition={{ duration: 0.14, ease: SNAPPY_EASE }}
             onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-md sm:p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/52 p-3 backdrop-blur-sm sm:p-4"
           >
             <motion.div
-              initial={{ scale: 0.96, y: 12, opacity: 0 }}
+              initial={{ scale: 0.96, y: 10, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
-              exit={{ scale: 0.96, y: 8, opacity: 0 }}
-              transition={{ duration: 0.24, ease: SMOOTH_EASE }}
+              exit={{ scale: 0.97, y: 6, opacity: 0 }}
+              transition={{ duration: 0.18, ease: SNAPPY_EASE }}
               onClick={(e) => e.stopPropagation()}
               className="bento-elevated scrollbar-subtle max-h-[86vh] w-full max-w-2xl overscroll-contain overflow-y-auto rounded-[28px] p-6 shadow-2xl sm:p-7"
             >
@@ -489,4 +486,4 @@ export function ProjectsSection({ github, soundEnabled }: ProjectsSectionProps) 
       </AnimatePresence>
     </section>
   );
-}
+});

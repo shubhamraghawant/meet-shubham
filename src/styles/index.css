@@ -7,33 +7,45 @@
 }
 
 :root {
-  --bg-canvas: #ffffff;
-  --bg-card: #f5f5f7;
+  --bg-canvas: #fbfbfd;
+  --bg-card: rgba(245, 245, 248, 0.86);
   --bg-elevated: #ffffff;
-  --bg-muted: rgba(0, 0, 0, 0.045);
+  --bg-muted: rgba(15, 23, 42, 0.05);
   --text-primary: #1d1d1f;
-  --text-secondary: #6e6e73;
-  --border-card: rgba(0, 0, 0, 0.075);
-  --border-card-hover: rgba(0, 0, 0, 0.14);
-  --shadow-bento: 0 2px 20px -4px rgba(0, 0, 0, 0.04);
-  --shadow-hover: 0 18px 40px -16px rgba(0, 0, 0, 0.11);
-  --spotlight-color: rgba(0, 113, 227, 0.055);
+  --text-secondary: #5f6066;
+  --border-card: rgba(15, 23, 42, 0.075);
+  --border-card-hover: rgba(15, 23, 42, 0.14);
+  --inner-specular: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  --shadow-bento: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 28px -12px rgba(15, 23, 42, 0.07);
+  --shadow-hover: 0 2px 6px rgba(15, 23, 42, 0.04), 0 22px 44px -18px rgba(15, 23, 42, 0.14);
+  --spotlight-color: rgba(0, 113, 227, 0.075);
   --accent-blue: #0071e3;
+  --mesh-a: rgba(0, 113, 227, 0.085);
+  --mesh-b: rgba(16, 185, 129, 0.065);
+  --mesh-c: rgba(99, 102, 241, 0.06);
+  --glass-nav: rgba(251, 251, 253, 0.84);
+  --glass-dock: rgba(255, 255, 255, 0.86);
 }
 
 .dark {
-  --bg-canvas: #000000;
-  --bg-card: #121215;
-  --bg-elevated: #1c1c1f;
+  --bg-canvas: #050507;
+  --bg-card: rgba(20, 20, 24, 0.88);
+  --bg-elevated: #1b1b1f;
   --bg-muted: rgba(255, 255, 255, 0.075);
   --text-primary: #f5f5f7;
-  --text-secondary: #86868b;
-  --border-card: rgba(255, 255, 255, 0.1);
-  --border-card-hover: rgba(255, 255, 255, 0.18);
-  --shadow-bento: 0 4px 24px -6px rgba(0, 0, 0, 0.7);
-  --shadow-hover: 0 22px 44px -14px rgba(0, 0, 0, 0.85);
-  --spotlight-color: rgba(41, 151, 255, 0.08);
+  --text-secondary: #9898a0;
+  --border-card: rgba(255, 255, 255, 0.09);
+  --border-card-hover: rgba(255, 255, 255, 0.17);
+  --inner-specular: inset 0 1px 0 rgba(255, 255, 255, 0.075);
+  --shadow-bento: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 30px -12px rgba(0, 0, 0, 0.7);
+  --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.55), 0 24px 48px -16px rgba(0, 0, 0, 0.9);
+  --spotlight-color: rgba(41, 151, 255, 0.1);
   --accent-blue: #2997ff;
+  --mesh-a: rgba(41, 151, 255, 0.11);
+  --mesh-b: rgba(16, 185, 129, 0.06);
+  --mesh-c: rgba(129, 140, 248, 0.08);
+  --glass-nav: rgba(5, 5, 7, 0.82);
+  --glass-dock: rgba(24, 24, 28, 0.86);
 }
 
 html {
@@ -56,9 +68,27 @@ body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   overflow-x: clip;
-  transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Static GPU-composited ambient studio backdrop (zero scroll repaint cost) */
+.ambient-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(64rem 40rem at 12% -6%, var(--mesh-a), transparent 60%),
+    radial-gradient(52rem 34rem at 92% 4%, var(--mesh-c), transparent 60%),
+    radial-gradient(46rem 30rem at 55% 102%, var(--mesh-b), transparent 65%);
+  transform: translateZ(0);
+}
+
+/* Smooth crossfade theme wipe via View Transitions API */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.24s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 h1,
@@ -68,6 +98,11 @@ h4,
 .font-display {
   font-family: var(--font-display);
   letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 .font-mono {
@@ -87,76 +122,110 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+/* Hardware-friendly frosted glass chrome (tight blur radius = silky 120Hz scrolling) */
+.glass-nav {
+  background-color: var(--glass-nav);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  backdrop-filter: blur(12px) saturate(135%);
+  transform: translateZ(0);
+}
+
+.glass-dock {
+  background-color: var(--glass-dock);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  transform: translate3d(-50%, 0, 0);
+}
+
 .bento-surface {
   background-color: var(--bg-card);
   border: 1px solid var(--border-card);
-  box-shadow: var(--shadow-bento);
-}
-
-.bento-spotlight {
-  position: relative;
-  isolation: isolate;
-}
-
-.bento-spotlight::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    var(--spotlight-color),
-    transparent 65%
-  );
-  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.bento-spotlight > * {
-  position: relative;
-  z-index: 1;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .bento-spotlight:hover::before {
-    opacity: 1;
-  }
+  box-shadow: var(--inner-specular), var(--shadow-bento);
+  contain: layout style;
 }
 
 .bento-elevated {
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-card);
-  transition: border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: var(--inner-specular);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
+/* Zero-repaint hover elevation: shadow lives on ::after and crossfades opacity only */
 .bento-tactile {
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+.bento-tactile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: var(--shadow-hover);
+  opacity: 0;
+  transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .bento-tactile:hover {
-    transform: translateY(-2px);
+    transform: translate3d(0, -2.5px, 0);
     border-color: var(--border-card-hover);
-    box-shadow: var(--shadow-hover);
+  }
+
+  .bento-tactile:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Pre-rasterized spotlight orb translated on GPU (zero gradient repaint per mousemove) */
+.bento-spotlight-host {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.bento-spotlight-orb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 340px;
+  height: 340px;
+  margin-left: -170px;
+  margin-top: -170px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background: radial-gradient(circle, var(--spotlight-color) 0%, transparent 70%);
+  transform: translate3d(-999px, -999px, 0);
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.bento-spotlight-host > *:not(.bento-spotlight-orb) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bento-spotlight-host:hover .bento-spotlight-orb {
+    opacity: 1;
   }
 }
 
 .tactile-press {
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    opacity 0.2s ease;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    opacity 0.16s ease;
 }
 
 .tactile-press:active {
-  transform: scale(0.97);
+  transform: scale(0.965);
 }
 
 .text-muted-theme {
@@ -236,7 +305,8 @@ textarea:focus-visible {
     transform: none;
   }
 
-  .bento-spotlight::before {
+  .bento-tactile::after,
+  .bento-spotlight-orb {
     display: none;
   }
 

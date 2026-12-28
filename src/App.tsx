@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { MotionConfig } from 'motion/react';
 import { ConnectSection } from './components/ConnectSection';
 import { ExperienceSection } from './components/ExperienceSection';
@@ -57,9 +58,36 @@ export function App() {
     setCommandOpen(true);
   }, []);
 
+  const closeCommand = useCallback(() => {
+    setCommandOpen(false);
+  }, []);
+
+  const toggleSound = useCallback(() => {
+    setSoundEnabled((s) => !s);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    };
+
+    if (!prefersReduced && typeof doc.startViewTransition === 'function') {
+      doc.startViewTransition(() => {
+        flushSync(() => {
+          setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+        });
+      });
+      return;
+    }
+    setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+  }, []);
+
   useEffect(() => {
     if (!toast) return;
-    const id = window.setTimeout(() => setToast(null), 2600);
+    const id = window.setTimeout(() => setToast(null), 2400);
     return () => window.clearTimeout(id);
   }, [toast]);
 
@@ -68,7 +96,7 @@ export function App() {
     root.classList.toggle('dark', theme === 'dark');
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff');
+      metaTheme.setAttribute('content', theme === 'dark' ? '#050507' : '#fbfbfd');
     }
     try {
       window.localStorage.setItem('meet_shubham_theme', theme);
@@ -104,10 +132,10 @@ export function App() {
       cancelIdleCallback?: (id: number) => void;
     };
     if (typeof idleWin.requestIdleCallback === 'function') {
-      const id = idleWin.requestIdleCallback(() => void loadCommandPalette(), { timeout: 2500 });
+      const id = idleWin.requestIdleCallback(() => void loadCommandPalette(), { timeout: 2000 });
       return () => idleWin.cancelIdleCallback?.(id);
     }
-    const id = window.setTimeout(() => void loadCommandPalette(), 1400);
+    const id = window.setTimeout(() => void loadCommandPalette(), 1000);
     return () => window.clearTimeout(id);
   }, []);
 
@@ -121,12 +149,15 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-14">
+      <div className="relative min-h-screen pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-14">
+        {/* Static ambient radial studio backdrop */}
+        <div aria-hidden="true" className="ambient-canvas" />
+
         <Navbar
           theme={theme}
-          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          onToggleTheme={toggleTheme}
           soundEnabled={soundEnabled}
-          onToggleSound={() => setSoundEnabled((s) => !s)}
+          onToggleSound={toggleSound}
           onOpenCommand={openCommand}
         />
 
@@ -154,11 +185,11 @@ export function App() {
           <Suspense fallback={null}>
             <CommandPalette
               open={commandOpen}
-              onClose={() => setCommandOpen(false)}
+              onClose={closeCommand}
               theme={theme}
-              onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              onToggleTheme={toggleTheme}
               soundEnabled={soundEnabled}
-              onToggleSound={() => setSoundEnabled((s) => !s)}
+              onToggleSound={toggleSound}
               onNotify={notify}
             />
           </Suspense>

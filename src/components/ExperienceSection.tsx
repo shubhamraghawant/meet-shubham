@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { motion } from 'motion/react';
 import { Award, Briefcase, GraduationCap, Wrench } from 'lucide-react';
 import { CERTIFICATIONS, EDUCATION, EXPERIENCE, RECOGNITION, SKILL_GROUPS } from '../data/profile';
@@ -9,9 +9,10 @@ interface ExperienceSectionProps {
   soundEnabled?: boolean;
 }
 
-const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const SNAPPY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const PILL_SPRING = { type: 'spring' as const, stiffness: 580, damping: 38, mass: 0.65 };
 
-export function ExperienceSection({ soundEnabled = true }: ExperienceSectionProps) {
+export const ExperienceSection = memo(function ExperienceSection({ soundEnabled = true }: ExperienceSectionProps) {
   const [careerTab, setCareerTab] = useState<'work' | 'edu'>('work');
   const [rightTab, setRightTab] = useState<'skills' | 'praise'>('skills');
 
@@ -63,14 +64,14 @@ export function ExperienceSection({ soundEnabled = true }: ExperienceSectionProp
                       playTone(soundEnabled, 520, 0.045);
                       setCareerTab(tab.id);
                     }}
-                    className={`tactile-press relative rounded-full px-3 py-1 transition-colors ${
+                    className={`tactile-press relative rounded-full px-3 py-1 transition-colors duration-150 ${
                       active ? 'font-semibold text-[var(--text-primary)]' : 'text-muted-theme'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="career-pill"
-                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                        transition={PILL_SPRING}
                         className="bento-elevated absolute inset-0 rounded-full shadow-xs"
                       />
                     )}
@@ -83,9 +84,9 @@ export function ExperienceSection({ soundEnabled = true }: ExperienceSectionProp
 
           <motion.div
             key={careerTab}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+            transition={{ duration: 0.16, ease: SNAPPY_EASE }}
           >
             {careerTab === 'work' ? (
               <div className="space-y-2.5">
@@ -144,7 +145,7 @@ export function ExperienceSection({ soundEnabled = true }: ExperienceSectionProp
         </BentoCard>
 
         {/* Card 2: Toolkit / Recognition Tabs */}
-        <BentoCard className="space-y-4 lg:col-span-5" delay={0.05}>
+        <BentoCard className="space-y-4 lg:col-span-5" delay={0.03}>
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase text-muted-theme">
               {rightTab === 'skills' ? (
@@ -174,14 +175,14 @@ export function ExperienceSection({ soundEnabled = true }: ExperienceSectionProp
                       playTone(soundEnabled, 540, 0.045);
                       setRightTab(tab.id);
                     }}
-                    className={`tactile-press relative rounded-full px-3 py-1 transition-colors ${
+                    className={`tactile-press relative rounded-full px-3 py-1 transition-colors duration-150 ${
                       active ? 'font-semibold text-[var(--text-primary)]' : 'text-muted-theme'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="right-pill"
-                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                        transition={PILL_SPRING}
                         className="bento-elevated absolute inset-0 rounded-full shadow-xs"
                       />
                     )}
@@ -194,9 +195,9 @@ export function ExperienceSection({ soundEnabled = true }: ExperienceSectionProp
 
           <motion.div
             key={rightTab}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+            transition={{ duration: 0.16, ease: SNAPPY_EASE }}
           >
             {rightTab === 'skills' ? (
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
@@ -235,4 +236,4 @@ export function ExperienceSection({ soundEnabled = true }: ExperienceSectionProp
       </div>
     </section>
   );
-}
+});

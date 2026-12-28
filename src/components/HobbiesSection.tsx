@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { motion } from 'motion/react';
 import { BookOpen, Cpu, ExternalLink, Headphones, Radio, Sparkles } from 'lucide-react';
 import { BOOK_SHELF, CREATOR_VENTURES, PODCASTS, PROFILE, TECH_RADAR } from '../data/profile';
@@ -10,9 +10,10 @@ interface HobbiesSectionProps {
   soundEnabled: boolean;
 }
 
-const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const SNAPPY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const PILL_SPRING = { type: 'spring' as const, stiffness: 580, damping: 38, mass: 0.65 };
 
-export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
+export const HobbiesSection = memo(function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
   const [activeRadar, setActiveRadar] = useState<'desk' | 'hardware' | 'software' | 'ai'>('desk');
   const [activePodcastIdx, setActivePodcastIdx] = useState(0);
   const [eqPlaying, setEqPlaying] = useState(true);
@@ -70,14 +71,14 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
                       playTone(soundEnabled, 540, 0.05);
                       setActiveRadar(group.id);
                     }}
-                    className={`tactile-press relative rounded-full px-2.5 py-1 font-mono text-[10px] font-medium transition-colors ${
+                    className={`tactile-press relative rounded-full px-2.5 py-1 font-mono text-[10px] font-medium transition-colors duration-150 ${
                       active ? 'text-[var(--text-primary)]' : 'text-muted-theme hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="radar-pill"
-                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                        transition={PILL_SPRING}
                         className="bento-elevated absolute inset-0 rounded-full shadow-xs"
                       />
                     )}
@@ -90,9 +91,9 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
 
           <motion.div
             key={activeRadar}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+            transition={{ duration: 0.16, ease: SNAPPY_EASE }}
             className="space-y-2"
           >
             {currentRadar.items.map((item) => (
@@ -110,7 +111,7 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
         </BentoCard>
 
         {/* Card 2: Podcast Deck */}
-        <BentoCard className="flex flex-col justify-between gap-4 lg:col-span-4" delay={0.05}>
+        <BentoCard className="flex flex-col justify-between gap-4 lg:col-span-4" delay={0.03}>
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-muted-theme">
               <Headphones className="h-3.5 w-3.5 text-[#0071e3] dark:text-[#2997ff]" />
@@ -132,9 +133,9 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
 
           <motion.div
             key={currentPodcast.id}
-            initial={{ opacity: 0.72, y: 6 }}
+            initial={{ opacity: 0.78, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.24, ease: SMOOTH_EASE }}
+            transition={{ duration: 0.16, ease: SNAPPY_EASE }}
             className={`rounded-2xl bg-gradient-to-br p-4 text-white shadow-sm ${currentPodcast.color}`}
           >
             <div className="flex items-start justify-between gap-2">
@@ -192,14 +193,14 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
                     playTone(soundEnabled, 500 + idx * 50, 0.05);
                     setActivePodcastIdx(idx);
                   }}
-                  className={`tactile-press relative min-h-[34px] truncate rounded-full px-2 py-1 text-[11px] font-medium transition-colors ${
+                  className={`tactile-press relative min-h-[34px] truncate rounded-full px-2 py-1 text-[11px] font-medium transition-colors duration-150 ${
                     active ? 'text-[var(--text-primary)]' : 'text-muted-theme hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="podcast-pill"
-                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      transition={PILL_SPRING}
                       className="bento-elevated absolute inset-0 rounded-full shadow-xs"
                     />
                   )}
@@ -213,7 +214,7 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
         </BentoCard>
 
         {/* Card 3: Books & Side Ventures Switcher */}
-        <BentoCard className="flex flex-col justify-between gap-4 md:col-span-2 lg:col-span-4" delay={0.1}>
+        <BentoCard className="flex flex-col justify-between gap-4 md:col-span-2 lg:col-span-4" delay={0.05}>
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-muted-theme">
               {shelfTab === 'books' ? (
@@ -240,14 +241,14 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
                       playTone(soundEnabled, 530, 0.045);
                       setShelfTab(tab);
                     }}
-                    className={`tactile-press relative rounded-full px-2.5 py-1 transition-colors ${
+                    className={`tactile-press relative rounded-full px-2.5 py-1 transition-colors duration-150 ${
                       active ? 'font-semibold text-[var(--text-primary)]' : 'text-muted-theme'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="shelf-pill"
-                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                        transition={PILL_SPRING}
                         className="bento-elevated absolute inset-0 rounded-full shadow-xs"
                       />
                     )}
@@ -260,9 +261,9 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
 
           <motion.div
             key={shelfTab}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+            transition={{ duration: 0.16, ease: SNAPPY_EASE }}
             className="flex flex-col gap-4"
           >
             {shelfTab === 'books' ? (
@@ -281,7 +282,7 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
                         animate={{ y: active ? -8 : 0, rotate: active ? -2 : 0 }}
                         whileHover={{ y: -5 }}
                         whileTap={{ scale: 0.96 }}
-                        transition={{ type: 'spring', stiffness: 380, damping: 24 }}
+                        transition={{ type: 'spring', stiffness: 460, damping: 28 }}
                         aria-label={`Inspect reading topic ${book.title}`}
                         className={`flex h-22 w-11 flex-col items-center justify-center rounded-lg px-1 shadow-xs ${book.spineColor} ${book.textColor}`}
                       >
@@ -295,9 +296,9 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
 
                 <motion.div
                   key={currentBook.id}
-                  initial={{ opacity: 0, y: 4 }}
+                  initial={{ opacity: 0, y: 3 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.18, ease: SMOOTH_EASE }}
+                  transition={{ duration: 0.14, ease: SNAPPY_EASE }}
                   className="bento-elevated rounded-2xl p-3.5"
                 >
                   <div className="font-display text-sm font-semibold">{currentBook.title}</div>
@@ -330,4 +331,4 @@ export function HobbiesSection({ soundEnabled }: HobbiesSectionProps) {
       </div>
     </section>
   );
-}
+});
